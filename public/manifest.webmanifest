@@ -1,0 +1,15 @@
+{
+  "name": "Mê Ảnh — Chỉnh ảnh làm đẹp",
+  "short_name": "Mê Ảnh",
+  "description": "Chỉnh ảnh làm đẹp ngay trên iPhone: mịn da, nắn mặt, makeup ảo, 24+ filter, tách nền AI.",
+  "lang": "vi",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff6fa",
+  "theme_color": "#ffd9ea",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

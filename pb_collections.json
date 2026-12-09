@@ -1,0 +1,97 @@
+[
+  {
+    "name": "profiles",
+    "type": "base",
+    "listRule": "@request.auth.id != ''",
+    "viewRule": "@request.auth.id != ''",
+    "createRule": "@request.auth.id != ''",
+    "updateRule": "@request.auth.id = user",
+    "deleteRule": "@request.auth.id = user",
+    "fields": [
+      { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1 },
+      { "name": "displayName", "type": "text", "max": 120 },
+      { "name": "email", "type": "text", "max": 200 },
+      { "name": "role", "type": "select", "maxSelect": 1, "values": ["user", "admin"] },
+      { "name": "plan", "type": "select", "maxSelect": 1, "values": ["free", "monthly", "yearly"] },
+      { "name": "plan_expires", "type": "date" },
+      { "name": "phone", "type": "text", "max": 40 },
+      { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
+      { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+    ]
+  },
+  {
+    "name": "edits",
+    "type": "base",
+    "listRule": "@request.auth.id = user",
+    "viewRule": "@request.auth.id = user",
+    "createRule": "@request.auth.id != ''",
+    "updateRule": "@request.auth.id = user",
+    "deleteRule": "@request.auth.id = user",
+    "fields": [
+      { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1 },
+      { "name": "title", "type": "text", "max": 200 },
+      { "name": "group_id", "type": "text", "max": 80 },
+      { "name": "version", "type": "number" },
+      { "name": "state", "type": "text", "max": 200000 },
+      { "name": "thumb", "type": "file", "maxSelect": 1, "maxSize": 5242880 },
+      { "name": "image", "type": "file", "maxSelect": 1, "maxSize": 15728640 },
+      { "name": "source", "type": "file", "maxSelect": 1, "maxSize": 15728640 },
+      { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
+      { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+    ]
+  },
+  {
+    "name": "plans",
+    "type": "base",
+    "listRule": "",
+    "viewRule": "",
+    "createRule": "@request.auth.id != ''",
+    "updateRule": "@request.auth.id != ''",
+    "deleteRule": "@request.auth.id != ''",
+    "fields": [
+      { "name": "code", "type": "text", "max": 40 },
+      { "name": "name", "type": "text", "max": 120 },
+      { "name": "price", "type": "number" },
+      { "name": "days", "type": "number" },
+      { "name": "active", "type": "bool" },
+      { "name": "sort", "type": "number" },
+      { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
+      { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+    ]
+  },
+  {
+    "name": "orders",
+    "type": "base",
+    "listRule": "@request.auth.id != ''",
+    "viewRule": "@request.auth.id != ''",
+    "createRule": "@request.auth.id != ''",
+    "updateRule": "@request.auth.id != ''",
+    "deleteRule": "@request.auth.id != ''",
+    "fields": [
+      { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1 },
+      { "name": "plan_code", "type": "text", "max": 40 },
+      { "name": "amount", "type": "number" },
+      { "name": "status", "type": "select", "maxSelect": 1, "values": ["pending", "active", "rejected"] },
+      { "name": "note", "type": "text", "max": 2000 },
+      { "name": "started", "type": "date" },
+      { "name": "expires", "type": "date" },
+      { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
+      { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+    ]
+  },
+  {
+    "name": "settings",
+    "type": "base",
+    "listRule": "",
+    "viewRule": "",
+    "createRule": "@request.auth.id != ''",
+    "updateRule": "@request.auth.id != ''",
+    "deleteRule": "@request.auth.id != ''",
+    "fields": [
+      { "name": "key", "type": "text", "max": 80 },
+      { "name": "value", "type": "text", "max": 5000 },
+      { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
+      { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+    ]
+  }
+]
