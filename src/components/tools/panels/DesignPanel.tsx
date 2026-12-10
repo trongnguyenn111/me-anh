@@ -62,7 +62,7 @@ import {
 import { FONT_OPTIONS } from '../../../lib/engine/texttemplates';
 import { canvasToBlob, downloadBlob } from '../../../lib/image';
 
-export default function DesignPanel({ state, patch, renderer }: PanelProps) {
+export default function DesignPanel({ state, patch, begin, end, renderer }: PanelProps) {
   const dg = state.design;
   const [busy, setBusy] = useState<DesignExportSizeId | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -190,7 +190,11 @@ export default function DesignPanel({ state, patch, renderer }: PanelProps) {
                 selected ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
               }`}
               aria-pressed={selected}
-              onClick={() => update({ layout: layout.id })}
+              onClick={() => {
+            begin();
+            update({ layout: layout.id });
+            end();
+          }}
             >
               {layout.label}
             </button>
@@ -208,6 +212,9 @@ export default function DesignPanel({ state, patch, renderer }: PanelProps) {
         type="text"
         value={dg.title}
         maxLength={120}
+        // VÒNG 76 (feat): 1 phiên gõ = 1 mục undo (thay vì 1 mục/ký tự).
+        onFocus={begin}
+        onBlur={end}
         onChange={(e) => update({ title: e.target.value })}
         className="mb-3 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm text-black"
         placeholder="Tiêu đề poster"
@@ -220,6 +227,9 @@ export default function DesignPanel({ state, patch, renderer }: PanelProps) {
         type="text"
         value={dg.subtitle}
         maxLength={120}
+        // VÒNG 76 (feat): 1 phiên gõ = 1 mục undo (thay vì 1 mục/ký tự).
+        onFocus={begin}
+        onBlur={end}
         onChange={(e) => update({ subtitle: e.target.value })}
         className="mb-3 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm text-black"
         placeholder="Dòng phụ (để trống nếu không cần)"
@@ -234,7 +244,10 @@ export default function DesignPanel({ state, patch, renderer }: PanelProps) {
             type="text"
             value={dg.saleText}
             maxLength={30}
-            onChange={(e) => update({ saleText: e.target.value })}
+            // VÒNG 76 (feat): 1 phiên gõ = 1 mục undo (thay vì 1 mục/ký tự).
+        onFocus={begin}
+        onBlur={end}
+        onChange={(e) => update({ saleText: e.target.value })}
             className="mb-1 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm text-black"
             placeholder="VD: 50%, GIẢM 50%, MUA 1 TẶNG 1"
           />
@@ -257,7 +270,11 @@ export default function DesignPanel({ state, patch, renderer }: PanelProps) {
                     selected ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
                   }`}
                   aria-pressed={selected}
-                  onClick={() => update({ saleShape: shape.id })}
+                  onClick={() => {
+            begin();
+            update({ saleShape: shape.id });
+            end();
+          }}
                 >
                   {shape.label}
                 </button>
@@ -279,7 +296,11 @@ export default function DesignPanel({ state, patch, renderer }: PanelProps) {
                     selected ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
                   }`}
                   aria-pressed={selected}
-                  onClick={() => update({ saleCorner: corner.id })}
+                  onClick={() => {
+            begin();
+            update({ saleCorner: corner.id });
+            end();
+          }}
                 >
                   {corner.label}
                 </button>
@@ -303,7 +324,11 @@ export default function DesignPanel({ state, patch, renderer }: PanelProps) {
                 selected ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
               }`}
               aria-pressed={selected}
-              onClick={() => update({ bgId: bg.id })}
+              onClick={() => {
+            begin();
+            update({ bgId: bg.id });
+            end();
+          }}
             >
               <span
                 className="inline-block h-3 w-3 rounded-full border border-black/10"
@@ -329,7 +354,11 @@ export default function DesignPanel({ state, patch, renderer }: PanelProps) {
                 selected ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
               }`}
               aria-pressed={selected}
-              onClick={() => update({ fontId: font.id })}
+              onClick={() => {
+            begin();
+            update({ fontId: font.id });
+            end();
+          }}
             >
               {font.label}
             </button>

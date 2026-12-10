@@ -26,7 +26,12 @@ export default function FlashPanel({ state, patch, begin, end, landmarks }: Pane
           className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${
             fl.on ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
           }`}
-          onClick={() => update({ on: !fl.on })}
+          onClick={() => {
+            // VÒNG 76 (feat): bật/tắt flash là 1 thay đổi rời — 1 mục undo.
+            begin();
+            update({ on: !fl.on });
+            end();
+          }}
         >
           {fl.on ? 'Đang bật' : 'Đã tắt'}
         </button>

@@ -312,7 +312,12 @@ export default function GifMakerPanel({ state, patch, begin, end, getPreviewCanv
         className={`mb-2 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
           gm.loop ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
         }`}
-        onClick={() => updateSettings({ loop: !gm.loop })}
+        onClick={() => {
+          // VÒNG 76 (feat): bật/tắt lặp là 1 thay đổi rời — 1 mục undo.
+          begin();
+          updateSettings({ loop: !gm.loop });
+          end();
+        }}
       >
         {gm.loop ? 'Lặp vô hạn: Bật' : 'Lặp vô hạn: Tắt (chạy 1 lần)'}
       </button>

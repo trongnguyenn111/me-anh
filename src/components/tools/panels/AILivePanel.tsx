@@ -208,7 +208,12 @@ export default function AILivePanel({
             className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${
               s.direction === d.id ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
             }`}
-            onClick={() => update({ direction: d.id })}
+            onClick={() => {
+              // VÒNG 76 (feat): đổi hướng chuyển động là 1 thay đổi rời — 1 mục undo.
+              begin();
+              update({ direction: d.id });
+              end();
+            }}
           >
             {d.label}
           </button>
@@ -244,7 +249,11 @@ export default function AILivePanel({
             className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${
               s.fps === f ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
             }`}
-            onClick={() => update({ fps: f })}
+            onClick={() => {
+              begin();
+              update({ fps: f });
+              end();
+            }}
           >
             {f} fps
           </button>

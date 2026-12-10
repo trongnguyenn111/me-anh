@@ -199,7 +199,11 @@ export default function TextReplacePanel({
               <button
                 key={f.id}
                 type="button"
-                onClick={() => updateSel({ font: f.id })}
+                onClick={() => {
+                begin();
+                updateSel({ font: f.id });
+                end();
+              }}
                 className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${
                   sel.font === f.id ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
                 }`}
@@ -215,7 +219,11 @@ export default function TextReplacePanel({
               <button
                 key={w.weight}
                 type="button"
-                onClick={() => updateSel({ weight: w.weight, bold: w.weight >= 700 })}
+                onClick={() => {
+                begin();
+                updateSel({ weight: w.weight, bold: w.weight >= 700 });
+                end();
+              }}
                 className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${
                   resolveTextWeight(sel) === w.weight ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
                 }`}
@@ -229,7 +237,11 @@ export default function TextReplacePanel({
           <div className="mb-2 flex gap-1.5">
             <button
               type="button"
-              onClick={() => updateSel({ align: 'center' })}
+              onClick={() => {
+                begin();
+                updateSel({ align: 'center' });
+                end();
+              }}
               className={`flex-1 rounded-full px-3 py-1.5 text-[12px] font-semibold ${
                 (sel.align ?? 'center') === 'center' ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
               }`}
@@ -238,7 +250,11 @@ export default function TextReplacePanel({
             </button>
             <button
               type="button"
-              onClick={() => updateSel({ align: 'left' })}
+              onClick={() => {
+                begin();
+                updateSel({ align: 'left' });
+                end();
+              }}
               className={`flex-1 rounded-full px-3 py-1.5 text-[12px] font-semibold ${
                 sel.align === 'left' ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
               }`}
@@ -276,6 +292,9 @@ export default function TextReplacePanel({
             <input
               type="color"
               value={sel.color}
+              // VÒNG 76 (feat): 1 lần chọn màu = 1 mục undo.
+              onFocus={begin}
+              onBlur={end}
               onChange={(e) => updateSel({ color: e.target.value })}
               className="h-8 w-10 cursor-pointer rounded border border-white/20 bg-transparent"
             />
@@ -285,7 +304,11 @@ export default function TextReplacePanel({
           <div className="mb-2 flex gap-1.5">
             <button
               type="button"
-              onClick={() => updateSel({ italic: !sel.italic })}
+              onClick={() => {
+                begin();
+                updateSel({ italic: !sel.italic });
+                end();
+              }}
               className={`flex-1 rounded-full px-3 py-1.5 text-[12px] font-semibold ${
                 sel.italic ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
               }`}
@@ -294,7 +317,11 @@ export default function TextReplacePanel({
             </button>
             <button
               type="button"
-              onClick={removeSel}
+              onClick={() => {
+                begin();
+                removeSel();
+                end();
+              }}
               className="flex-1 rounded-full bg-red-50 px-3 py-1.5 text-[12px] font-semibold text-red-600"
             >
               Xoá ô này

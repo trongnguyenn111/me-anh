@@ -2,10 +2,13 @@
  * Bản nháp: gpt-6.2-astra qua FreeLLMAPI (crew run 20261207-190215), đã rà soát.
  */
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 import { WATERMARK_POSITIONS } from '../../../lib/engine/watermark';
 
 export default function WatermarkPanel({ state, patch, begin, end }: PanelProps) {
   const watermark = state.watermark;
+  // VÒNG 76 (feat): undo cho ô chữ (1 phiên gõ), thanh độ mờ, nút/chọn vị trí.
+  const undo = useSliderUndo(begin, end);
 
   return (
     <div>
@@ -21,14 +24,16 @@ export default function WatermarkPanel({ state, patch, begin, end }: PanelProps)
         <input
           type="checkbox"
           checked={watermark.on}
-          onChange={(e) =>
+          onChange={(e) => {
+            begin();
             patch({
               watermark: {
                 ...watermark,
                 on: e.target.checked,
               },
-            })
-          }
+            });
+            end();
+          }}
         />
         <span>Hiện watermark</span>
       </label>
@@ -39,6 +44,9 @@ export default function WatermarkPanel({ state, patch, begin, end }: PanelProps)
             className="field"
             value={watermark.text}
             placeholder="VD: Mê Ảnh"
+            // VÒNG 76 (feat): 1 phiên gõ = 1 mục undo (thay vì 1 mục/ký tự).
+            onFocus={begin}
+            onBlur={end}
             onChange={(e) =>
               patch({
                 watermark: {
@@ -62,15 +70,20 @@ export default function WatermarkPanel({ state, patch, begin, end }: PanelProps)
               max="1"
               step="0.01"
               value={watermark.opacity}
-              onPointerDown={begin}
-              onPointerUp={end}
+              onPointerDown={undo.onPointerDown}
+              onPointerUp={undo.onPointerUp}
+              onPointerCancel={undo.onPointerCancel}
+              onLostPointerCapture={undo.onLostPointerCapture}
+              onBlur={undo.onBlur}
               onChange={(e) =>
-                patch({
-                  watermark: {
-                    ...watermark,
-                    opacity: Number(e.target.value),
-                  },
-                })
+                undo.change(() =>
+                  patch({
+                    watermark: {
+                      ...watermark,
+                      opacity: Number(e.target.value),
+                    },
+                  }),
+                )
               }
             />
           </div>
@@ -88,14 +101,16 @@ export default function WatermarkPanel({ state, patch, begin, end }: PanelProps)
                       ? 'border-pink-400 bg-pink-50 text-pink-600'
                       : 'border-pink-100 bg-white'
                   }`}
-                  onClick={() =>
+                  onClick={() => {
+                    begin();
                     patch({
                       watermark: {
                         ...watermark,
                         position: position.id as typeof watermark.position,
                       },
-                    })
-                  }
+                    });
+                    end();
+                  }}
                 >
                   {position.label}
                 </button>
@@ -107,14 +122,16 @@ export default function WatermarkPanel({ state, patch, begin, end }: PanelProps)
             <input
               type="checkbox"
               checked={watermark.repeat}
-              onChange={(e) =>
+              onChange={(e) => {
+                begin();
                 patch({
                   watermark: {
                     ...watermark,
                     repeat: e.target.checked,
                   },
-                })
-              }
+                });
+                end();
+              }}
             />
             <span>Lặp lại chéo toàn ảnh</span>
           </label>

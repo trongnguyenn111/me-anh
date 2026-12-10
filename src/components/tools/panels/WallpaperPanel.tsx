@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 import {
   WALLPAPER_SIZES,
   WALLPAPER_FITS,
@@ -50,8 +51,10 @@ const PREVIEW_W = 360;
  * hiện lúc xem trước — ảnh xuất không có vạch trừ khi bật
  * "Ghi vạch vào ảnh xuất".
  */
-export default function WallpaperPanel({ state, patch, renderer }: PanelProps) {
+export default function WallpaperPanel({ state, patch, begin, end, renderer }: PanelProps) {
   const wp = state.wallpaper;
+  // VÒNG 76 (feat): undo cho chọn mẫu/kích thước/màu/nền mờ.
+  const undo = useSliderUndo(begin, end);
   const [source, setSource] = useState<HTMLCanvasElement | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -102,6 +105,8 @@ export default function WallpaperPanel({ state, patch, renderer }: PanelProps) {
   const setPreset = (id: WallpaperBgPresetId) => {
     const preset = WALLPAPER_BG_PRESETS.find((item) => item.id === id);
     if (!preset) return;
+    // VÒNG 76 (feat): chọn mẫu nền là 1 thay đổi rời — 1 mục undo.
+    begin();
     if (preset.kind === 'gradient' || preset.kind === 'solid') {
       setOpt({ bgPresetId: id, fit: preset.id === 'none' ? wp.fit : 'fit-color' });
     } else if (preset.kind === 'blur-tint') {
@@ -109,6 +114,7 @@ export default function WallpaperPanel({ state, patch, renderer }: PanelProps) {
     } else {
       setOpt({ bgPresetId: id });
     }
+    end();
   };
 
   const handleExport = async () => {
@@ -167,7 +173,11 @@ export default function WallpaperPanel({ state, patch, renderer }: PanelProps) {
                 selected ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
               }`}
               aria-pressed={selected}
-              onClick={() => setOpt({ sizeId: size.id })}
+              onClick={() => {
+                begin();
+                setOpt({ sizeId: size.id });
+                end();
+              }}
             >
               <span>{size.label}</span>
               <span className={selected ? 'ml-1 opacity-80' : 'ml-1 opacity-60'}>{size.note}</span>
@@ -190,7 +200,11 @@ export default function WallpaperPanel({ state, patch, renderer }: PanelProps) {
                 selected ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
               }`}
               aria-pressed={selected}
-              onClick={() => setOpt({ fit: fit.id })}
+              onClick={() => {
+                begin();
+                setOpt({ fit: fit.id });
+                end();
+              }}
               title={fit.note}
             >
               {fit.label}
@@ -258,7 +272,11 @@ export default function WallpaperPanel({ state, patch, renderer }: PanelProps) {
                     selected ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
                   }`}
                   aria-pressed={selected}
-                  onClick={() => setOpt({ bgColor: c.color })}
+                  onClick={() => {
+                    begin();
+                    setOpt({ bgColor: c.color });
+                    end();
+                  }}
                 >
                   <span
                     className="inline-block h-3 w-3 rounded-full border border-black/10"
@@ -273,6 +291,9 @@ export default function WallpaperPanel({ state, patch, renderer }: PanelProps) {
               <input
                 type="color"
                 value={wp.bgColor}
+                // VÒNG 76 (feat): 1 lần chọn màu = 1 mục undo.
+                onFocus={begin}
+                onBlur={end}
                 onChange={(e) => setOpt({ bgColor: e.target.value.toUpperCase() })}
                 aria-label="Chọn màu nền khác"
               />
@@ -292,7 +313,12 @@ export default function WallpaperPanel({ state, patch, renderer }: PanelProps) {
             max={64}
             step={1}
             value={wp.blur}
-            onChange={(e) => setOpt({ blur: Number(e.target.value) })}
+            onPointerDown={undo.onPointerDown}
+            onPointerUp={undo.onPointerUp}
+            onPointerCancel={undo.onPointerCancel}
+            onLostPointerCapture={undo.onLostPointerCapture}
+            onBlur={undo.onBlur}
+            onChange={(e) => undo.change(() => setOpt({ blur: Number(e.target.value) }))}
             className="mb-2 w-full"
             aria-label="Độ mờ nền"
           />
@@ -307,7 +333,11 @@ export default function WallpaperPanel({ state, patch, renderer }: PanelProps) {
         <input
           type="checkbox"
           checked={wp.showSafeArea}
-          onChange={(e) => setOpt({ showSafeArea: e.target.checked })}
+          onChange={(e) => {
+            begin();
+            setOpt({ showSafeArea: e.target.checked });
+            end();
+          }}
         />
         Hiện vạch vùng an toàn lúc xem trước
       </label>
@@ -315,7 +345,11 @@ export default function WallpaperPanel({ state, patch, renderer }: PanelProps) {
         <input
           type="checkbox"
           checked={wp.exportSafeArea}
-          onChange={(e) => setOpt({ exportSafeArea: e.target.checked })}
+          onChange={(e) => {
+            begin();
+            setOpt({ exportSafeArea: e.target.checked });
+            end();
+          }}
         />
         Ghi vạch vùng an toàn vào ảnh xuất
       </label>

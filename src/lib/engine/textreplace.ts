@@ -396,6 +396,11 @@ const CHAR_WIDTH_TABLE: Readonly<Record<string, CharWidthTriplet>> = {
   "G": [0.779, 0.783, 0.795],
   "H": [0.691, 0.709, 0.748],
   "I": [0.244, 0.258, 0.312],
+  // V65 (F4): 'İ' (U+0130) render BVP latin-ext — rộng đo thật @200:
+  // w300 51,4 / w400 55,6 / w900 62,4 (probe width-w-v65; nội suy
+  // triplet kiểm chứng w600 58,32 vs thật 58,4, w700 59,68 vs 59,6).
+  // Không dùng rộng 'I' (51,6 @w400 — sai +4,0px) vì glyph İ rộng hơn.
+  "İ": [0.257, 0.278, 0.312],
   "J": [0.447, 0.465, 0.508],
   "K": [0.654, 0.679, 0.740],
   "L": [0.615, 0.624, 0.656],
@@ -513,6 +518,7 @@ const CHAR_WIDTH_OVERRIDES: Readonly<Record<string, CharWidthTriplet>> = {
   "Ủ": [0.728, 0.745, 0.746], // lệch khỏi U 2.8%
   "Ũ": [0.728, 0.745, 0.746], // lệch khỏi U 2.8%
   "Ụ": [0.728, 0.745, 0.746], // lệch khỏi U 2.8%
+  "Ů": [0.728, 0.745, 0.746], // V72 (F4): ring Ext-A CÓ trong BVP — rộng họ U gộp sẵn (thật 145,6/149 = 'Ụ', không phải U trơn 143/145)
   "Ư": [0.728, 0.745, 0.746], // lệch khỏi U 2.8%
   "Ứ": [0.728, 0.745, 0.746], // lệch khỏi U 2.8%
   "Ừ": [0.728, 0.745, 0.746], // lệch khỏi U 2.8%
@@ -538,6 +544,7 @@ const CHAR_WIDTH_OVERRIDES: Readonly<Record<string, CharWidthTriplet>> = {
   "ủ": [0.580, 0.591, 0.608], // lệch khỏi u 4.4%
   "ũ": [0.580, 0.591, 0.608], // lệch khỏi u 4.4%
   "ụ": [0.580, 0.591, 0.608], // lệch khỏi u 4.4%
+  "ů": [0.580, 0.591, 0.608], // V72 (F4): ring Ext-A CÓ trong BVP — rộng họ u gộp sẵn (thật 116/118,2 = 'ụ', không phải u trơn 112,4/113,2)
   "ứ": [0.580, 0.591, 0.608], // lệch khỏi u 4.4%
   "ừ": [0.580, 0.591, 0.608], // lệch khỏi u 4.4%
   "ử": [0.580, 0.591, 0.608], // lệch khỏi u 4.4%
@@ -651,6 +658,31 @@ const CHAR_WIDTH_OVERRIDES: Readonly<Record<string, CharWidthTriplet>> = {
   'Ð': [0.776, 0.788, 0.782],
   'Þ': [0.631, 0.644, 0.702],
   'Œ': [0.987, 1, 1.07],
+  // V74 (F4): 15 ký tự P1 = NFC(base+m1) trong bảng R1/R2 rộng lệch
+  // khỏi chữ gốc (không entry nên rơi về rộng base) — đo tươi 6 weight
+  // @200 + @40 w400 (probe-v74-task1b, 147 ký tự P1, 132/147 đúng sẵn):
+  // 'ć'/'ċ' [0,619, 0,623, 0,634] (như 'č'/'ç' sẵn có); 'ḡ'/'ǧ'/'ġ'
+  // [0,647, 0,658, 0,667] (như 'ğ' sẵn có); 'Ľ' [0,622, 0,634, 0,656]
+  // (như 'Ĺ' sẵn có); 'Ẃ'/'Ẁ'/'Ŵ'/'Ẅ' [0,96, 0,975, 1,071] (W trơn
+  // 1,007/1,005/1,091 — glyph có dấu HẸP hơn hẳn); 'ŵ'/'ẃ'/'ẁ'/'ẅ'
+  // [0,863, 0,87, 0,893] (chỉ w300 lệch +1,4px khỏi w trơn); 'ŷ'
+  // [0,575, 0,583, 0,606] (chỉ w300 lệch +1,4px khỏi y trơn). Nội suy
+  // triplet khớp 500/600/700 trong ~0,1px, @40 w400 khớp hệt.
+  'ć': [0.619, 0.623, 0.634],
+  'ċ': [0.619, 0.623, 0.634],
+  'ḡ': [0.647, 0.658, 0.667],
+  'ǧ': [0.647, 0.658, 0.667],
+  'ġ': [0.647, 0.658, 0.667],
+  'Ľ': [0.622, 0.634, 0.656],
+  'Ẃ': [0.96, 0.975, 1.071],
+  'Ẁ': [0.96, 0.975, 1.071],
+  'Ŵ': [0.96, 0.975, 1.071],
+  'Ẅ': [0.96, 0.975, 1.071],
+  'ŵ': [0.863, 0.87, 0.893],
+  'ẃ': [0.863, 0.87, 0.893],
+  'ẁ': [0.863, 0.87, 0.893],
+  'ẅ': [0.863, 0.87, 0.893],
+  'ŷ': [0.575, 0.583, 0.606],
 };
 
 /** Nội suy tuyến tính từng đoạn với 3 mốc [w300, w400, w900] — lệch
@@ -736,6 +768,44 @@ const CHAR_WIDTH_STEP_V53: Readonly<Record<string, readonly [number, number]>> =
   'Ḝ': [0.667, 0.667], 'ḝ': [0.556, 0.556],
   'Ṝ': [0.722, 0.722], 'ṝ': [0.333, 0.389],
   'Ḹ': [0.556, 0.611], 'ḹ': [0.222, 0.278],
+  // V65 (F4): caron đơn trên i/I thiếu glyph BVP → fallback Liberation
+  // (đo tươi 5 weight @200: 'ǐ' w300/400 → 44,43, w600/700/900 → 55,57;
+  // 'Ǐ' phẳng 55,57 — khớp hmtx Liberation: 'ǐ' 455/2048 = 0,22217,
+  // 'Ǐ' 569/2048 = 0,27783).
+  'ǐ': [0.222, 0.278], 'Ǐ': [0.278, 0.278],
+  // V69 (F4): ký tự gộp sẵn dấu dưới render Liberation (đo tươi 6 weight
+  // @40/200, preload đúng weight, probe-v69-cedilla-all +
+  // probe-v69-cedilla-supp): rộng = advance Liberation của chữ gốc
+  // (khớp NFD_FALLBACK_WIDTH_V52 từng ô, max|dW| ≤ 0,03). 'ų' KHÔNG
+  // có ở đây — rộng BVP của nó đã đúng (118,2px @200, CHAR_WIDTH_
+  // OVERRIDES); 'ç'/'Ç'/'ą'/'ę'/'į'/'ş'/'ţ'/'Ų' cũng không (BVP).
+  'ģ': [0.556, 0.611], 'Ģ': [0.778, 0.778],
+  'ķ': [0.5, 0.556], 'Ķ': [0.667, 0.722],
+  'ļ': [0.222, 0.278], 'Ļ': [0.556, 0.611],
+  'ņ': [0.556, 0.611], 'Ņ': [0.722, 0.722],
+  'Ǫ': [0.778, 0.778], 'ǫ': [0.556, 0.611],
+  'Ȩ': [0.667, 0.667], 'ȩ': [0.556, 0.556],
+  'Ḑ': [0.722, 0.722], 'ḑ': [0.556, 0.611],
+  'Ḅ': [0.667, 0.722], 'ḅ': [0.556, 0.611],
+  'Ḍ': [0.722, 0.722], 'ḍ': [0.556, 0.611],
+  'Ḥ': [0.722, 0.722], 'ḥ': [0.556, 0.611],
+  'Ḳ': [0.667, 0.722], 'ḳ': [0.5, 0.556],
+  'Ḷ': [0.556, 0.611], 'ḷ': [0.222, 0.278],
+  'Ṃ': [0.833, 0.833], 'ṃ': [0.833, 0.889],
+  'Ṇ': [0.722, 0.722], 'ṇ': [0.556, 0.611],
+  'Ṛ': [0.722, 0.722], 'ṛ': [0.333, 0.389],
+  'Ṣ': [0.667, 0.667], 'ṣ': [0.5, 0.556],
+  'Ṭ': [0.611, 0.611], 'ṭ': [0.278, 0.333],
+  'Ẉ': [0.944, 0.944], 'ẉ': [0.722, 0.778],
+  'Ẓ': [0.611, 0.611], 'ẓ': [0.5, 0.5],
+  // V72 (F4): caron/dot-above Latin Ext-B thiếu glyph BVP → fallback
+  // Liberation (đo tươi 6 weight @40/200, probe-v69-precomp-weights:
+  // thật = advance Liberation của chữ gốc: a 0,556 phẳng; A [0,667,
+  // 0,722]; o/u [0,556, 0,611]; O 0,778 phẳng; U 0,722 phẳng).
+  'ǎ': [0.556, 0.556], 'ȧ': [0.556, 0.556],
+  'ǒ': [0.556, 0.611], 'ȯ': [0.556, 0.611], 'ǔ': [0.556, 0.611],
+  'Ǎ': [0.667, 0.722], 'Ȧ': [0.667, 0.722],
+  'Ǒ': [0.778, 0.778], 'Ȯ': [0.778, 0.778], 'Ǔ': [0.722, 0.722],
 };
 
 /** Hệ số rộng (đơn vị = phần của cỡ chữ) cho 1 ký tự Ở ĐÚNG WEIGHT ĐÓ.
@@ -970,6 +1040,20 @@ const ASCENDERS = 'bdfhkltijđłþ';
  *  overshoot ~0,01× của outline (đo thật 282 + 53 ký tự, V51-F4): descent
  *  tối thiểu 1px ở mọi cỡ (max(1, round(0,01×size))). */
 const X_SET = 'āăČčďđěĞŚśŠšťŨũŪūƠơƯưảấầẩẫắằẳẵẻẽếềểễỎỏỐốỒồỔổỖỗỚớỜờỞởỠỡỦủỨứỪừỬửỮữ';
+/** V58: chữ đáy TRÒN có descent overshoot round(0,01×size) — đo lại độc
+ *  lập toàn bộ 22 ký tự plain @40/60/80/100/120/160/200 × w300/400/600/
+ *  900 trên base V57 (probe-round-v58, round-v58-baseline.json): thật
+ *  0 @40, 1 @60–120, 2 @160–200 ở MỌI weight (chênh ±1 hinting rời rạc
+ *  ở b/d @80/@160 và C/G/O/Q/S/0/3/6/8/9 @120 — 0 hàng |d|>1 trên 616
+ *  hàng plain); chữ đáy phẳng đối chứng thật 0–1px nên KHÔNG có trong
+ *  tập này. Overshoot thuộc về CHỮ GỐC nên kiểm tra cả base NFD lẫn
+ *  chữ gộp (vd. 'á' base 'a' cũng có) — khác X_SET ở chỗ KHÔNG có sàn
+ *  1px (ở ≤40px thật = 0). Gốc: prior-worker-patch-reference.diff V56
+ *  (ROUND_BOTTOM_V56), đo lại khớp nên áp nguyên tập 22 ký tự. Sửa
+ *  desc bad 720/864 của matrix NFD @200 (cụm NFD 2 dấu trên base tròn
+ *  thật 2px @200 trong khi ước 0 — không phải do 2 dấu, do chính base
+ *  tròn: base trơn/+1 dấu cũng 2px, xem desc-v56.json). */
+const ROUND_BOTTOM_V58 = 'abcdeostuCGJOQSU035689ß'; // V72 (F4): + 'ß' (đo tươi plain-mid: thật 2 @200, 0 @40 = round(0,01×size), như đáy tròn)
 /** Rộng fallback (advance của Liberation Sans, đơn vị = phần của cỡ chữ)
  *  cho cụm NFD mà trình duyệt không compose được (V52-F4, đo thật 40px/
  *  200px, w400/w900 — xem f4-report.md §(a)): rộng thật chỉ phụ thuộc
@@ -1277,6 +1361,1618 @@ function nfdFallbackAscFactor(baseLetter: string, shapeKinds: (string | null)[],
   if (aboveCount >= 3) f = Math.max(f, 0.9);
   return f;
 }
+/** V59: mô hình THÀNH PHẦN (compositional) cho cụm NFD 2 dấu TRÊN ở chế
+ *  độ compose — tức Be Vietnam Pro shape được cả cụm (không fallback
+ *  sang Liberation). Ý tưởng: đỉnh cụm = ascent 1 dấu của (base, m1)
+ *  + độ dời xếp chồng d(m1) + chiều cao xếp chồng h(m2), với d/h là
+ *  hằng số THEO DẤU (không theo cặp, không theo base — trừ mũ).
+ *  Bằng chứng đo thật (matrix NFD 864 cặp + singles 78 + Liberation
+ *  942, headless Chromium + Be Vietnam Pro, w400 — xem
+ *  work/v59/f4/f4-verdict.md §1):
+ *  - Ma trận chia 2 chế độ theo RỘNG: w≈130,6 (BVP, 228 hàng) vs
+ *    w≈111,2 (Liberation, 636 hàng); chế độ F khớp Liberation từng
+ *    hàng 0/636 lệch >1px ở cả @200/@40 — nên mô hình này CHỈ áp
+ *    chế độ compose, không chạm chế độ fallback.
+ *  - Ở chế độ compose, pair(m1,m2) − pair(m1,DIA) là hằng số theo m2
+ *    (stdev 0,5px): h rel DIA = sắc/huyền +12, móc +18, ngã +4,
+ *    macron −7, dia 0 — chiều cao xếp chồng của m2 không phụ thuộc
+ *    m1/base. Và pair(m1,DIA) − single(base,m1) = d(m1) cũng hằng số
+ *    theo base (stdev 0,1–0,5px) với m1 ∈ {sắc, huyền, móc, ngã,
+ *    dia, macron}: 39,1 / 42,7 / 41,6 / 38,9 / 40,8 / 47,2 px @200.
+ *  - Ngoại lệ duy nhất: mũ (CIRC) — d phụ thuộc base (a/o/u 18,8–
+ *    19,0; A 21,8; O 20,8; U 18,8), nên d(CIRC) tra theo base.
+ *  - Tập áp: base trơn ∈ {a, A, o, O, u, U} + đúng 2 dấu trên, với
+ *    m1 ∈ {sắc, huyền, móc, ngã, dia, macron, mũ} và
+ *    (m2 ∈ {dia, macron} hoặc (m1 = móc và m2 là thanh)) — đúng
+ *    các cặp mà chế độ compose xảy ra ở MỌI base (đo từ rộng ma
+ *    trận: m2 dia/macron + m1 ∈ tập trên = 12/12 mọi base; móc +
+ *    thanh = 24/24). Ngoài tập này giữ luật fallback cũ.
+ *  - Kiểm chứng held-out (không phải ghi nhớ theo cặp): d/h học trên
+ *    base a/A, test trên o/O/u/U → bad 6/72 @200, 6/72 @40 (toàn
+ *    hàng mũ — d(CIRC) theo base đã xử lý); học @200, test @40 →
+ *    bad 0/108. Trong mẫu: bad 104/108 → 0/108 @200, 100/108 → 0/108
+ *    @40 (mô phỏng; đo thật bằng matrix probe sau patch).
+ *  - Hệ số S1 = ascent thật 1 dấu @200 w400 (singles-v59.json);
+ *    d/h tính bằng px @200 rồi chia 200 thành hệ số (tuyến tính
+ *    theo cỡ, đã kiểm chứng chéo @40). Trừ 0,3px (0,0015 hệ số) để
+ *    bù bias +0,3px ở cuối estimateTextMetrics — hệ số ở đây đã là
+ *    số đo thật, không phải outline.
+ *  - Giới hạn: bảng S1/d/h đo ở w400 — weight khác dùng chung hệ số
+ *    (chưa đo riêng); chế độ fallback (636 hàng) và các cặp có sừng/
+ *    breve/caron/chấm/vòng làm m2 vẫn dùng luật cũ. */
+const NFD_STACK_SINGLE_V59: Readonly<Record<string, Readonly<Record<number, number>>>> = {
+  a: { 0x0301: 0.79, 0x0300: 0.79, 0x0309: 0.825, 0x0303: 0.75, 0x0304: 0.7, 0x0308: 0.735, 0x0302: 0.775 },
+  A: { 0x0301: 1.0, 0x0300: 1.0, 0x0309: 1.035, 0x0303: 0.96, 0x0304: 0.91, 0x0308: 0.945, 0x0302: 0.96 },
+  o: { 0x0301: 0.795, 0x0300: 0.795, 0x0309: 0.825, 0x0303: 0.755, 0x0304: 0.7, 0x0308: 0.735, 0x0302: 0.775 },
+  O: { 0x0301: 1.01, 0x0300: 1.01, 0x0309: 1.045, 0x0303: 0.97, 0x0304: 0.92, 0x0308: 0.955, 0x0302: 0.975 },
+  u: { 0x0301: 0.79, 0x0300: 0.79, 0x0309: 0.825, 0x0303: 0.755, 0x0304: 0.7, 0x0308: 0.735, 0x0302: 0.775 },
+  U: { 0x0301: 1.0, 0x0300: 1.0, 0x0309: 1.035, 0x0303: 0.965, 0x0304: 0.91, 0x0308: 0.945, 0x0302: 0.985 },
+  // V76 (F4): mở rộng S1 sang 26 base ngoài matrix — S1 = realAsc 1 dấu
+  // @200 w400 / 200, đo tươi probe-v74-task1 (P1, 147 cặp base×m1 trong
+  // tập R1/R2 của task4f-R1R2.json; chỉ các cặp đã đo mới có khóa).
+  // d/h khái quát theo base (xem ghi chú V76 trên NFD_STACK_D_V59):
+  // d(m1) stdev ≤ 0,5px với 7 dấu V59; chấm 39,4 (38,8–39,4), breve 30
+  // đúng hệt, vòng 40 (39,6–40,6). Chỉ w400 như mô hình V59.
+  C: { 0x0301: 1.005, 0x0307: 0.965, 0x030c: 0.975 },
+  c: { 0x0301: 0.795, 0x0307: 0.755, 0x030c: 0.765 },
+  D: { 0x030c: 0.975 },
+  d: { 0x030c: 0.76 },
+  E: { 0x0301: 1, 0x0300: 1, 0x0309: 1.035, 0x0303: 0.965, 0x0304: 0.91, 0x0308: 0.945, 0x0302: 0.965, 0x0307: 0.965, 0x030c: 0.975 },
+  e: { 0x0301: 0.79, 0x0300: 0.79, 0x0309: 0.825, 0x0303: 0.755, 0x0304: 0.7, 0x0308: 0.735, 0x0302: 0.775, 0x0307: 0.755, 0x030c: 0.765 },
+  G: { 0x0304: 0.91, 0x0307: 0.965, 0x0306: 0.97, 0x030c: 0.975 },
+  g: { 0x0304: 0.7, 0x0307: 0.755, 0x0306: 0.76, 0x030c: 0.765 },
+  I: { 0x0301: 1, 0x0300: 1, 0x0309: 1.035, 0x0303: 0.965, 0x0304: 0.91, 0x0308: 0.945, 0x0302: 0.985, 0x0307: 0.965 },
+  i: { 0x0301: 0.79, 0x0300: 0.79, 0x0309: 0.825, 0x0303: 0.755, 0x0304: 0.7, 0x0308: 0.735, 0x0302: 0.775 },
+  L: { 0x0301: 1.005, 0x030c: 0.975 },
+  l: { 0x0301: 1.025, 0x030c: 0.76 },
+  N: { 0x0301: 1.005, 0x0303: 0.96, 0x030c: 0.975 },
+  n: { 0x0301: 0.795, 0x0303: 0.75, 0x030c: 0.765 },
+  R: { 0x0301: 1.005, 0x030c: 0.975 },
+  r: { 0x0301: 0.795, 0x030c: 0.765 },
+  S: { 0x0301: 1.005, 0x030c: 0.975 },
+  s: { 0x0301: 0.795, 0x030c: 0.745 },
+  T: { 0x030c: 0.97 },
+  t: { 0x030c: 0.82 },
+  W: { 0x0301: 1.005, 0x0300: 1.005, 0x0308: 0.945, 0x0302: 0.985 },
+  w: { 0x0301: 0.795, 0x0300: 0.795, 0x0308: 0.735, 0x0302: 0.775 },
+  Y: { 0x0301: 1, 0x0300: 1, 0x0309: 1.035, 0x0303: 0.96, 0x0308: 0.945, 0x0302: 0.98 },
+  y: { 0x0301: 0.79, 0x0300: 0.795, 0x0309: 0.825, 0x0303: 0.755, 0x0308: 0.735, 0x0302: 0.775 },
+  Z: { 0x0301: 1.005, 0x0307: 0.965, 0x030c: 0.975 },
+  z: { 0x0301: 0.79, 0x0307: 0.755, 0x030c: 0.76 },
+};
+/** Độ dời xếp chồng d(m1) theo dấu thứ nhất, px @200 (xem ghi chú V59
+ *  trên NFD_STACK_SINGLE_V59). Mũ (0x0302) không có ở đây — tra theo
+ *  base ở NFD_STACK_D_CIRC_V59. */
+const NFD_STACK_D_V59: Readonly<Record<number, number>> = {
+  0x0301: 39.1, 0x0300: 42.7, 0x0309: 41.6, 0x0303: 38.9, 0x0304: 47.2, 0x0308: 40.8,
+  // V76: chấm 39,4, breve 30, vòng 40 — đo tươi probe-v74-task1 trên 26
+  // base mới (d = pairDIA − S1; chấm 38,8–39,4, breve đúng hệt 30,
+  // vòng 39,6–40,6; sai số ≤ 0,6px với d chung). Caron KHÔNG có ở đây
+  // (d không hằng: 0 trên d/t, 40 phần lớn, 41,6 l, 44 s — đi đường
+  // T-ref V60, xem NFD_STACK_REF_V60; huyền có ngoại lệ theo base,
+  // xem NFD_STACK_D_BY_BASE_V76).
+  0x0307: 39.4, 0x0306: 30, 0x030a: 40,
+};
+/** V76: d(m1) theo từng base cho các ngoại lệ đã đo — huyền 41,8 trên
+ *  W/w/y (đo tươi: W/w/y 41,8; Y 42,2; e 42,6; còn lại 42,8; d chung
+ *  42,7 cho sai +1,2px @200 trên W/w/y nên phải tra riêng; base khác
+ *  giữ d chung V59). */
+const NFD_STACK_D_BY_BASE_V76: Readonly<Record<number, Readonly<Record<string, number>>>> = {
+  0x0300: { W: 41.8, w: 41.8, y: 41.8 },
+};
+/** V76: m1 được phép xếp chồng với m2 là thanh trên base mới — CHỈ các
+ *  cặp trong R2 của task4f-R1R2.json mà h(thanh) đo tươi khớp bảng V59
+ *  (+12/+12/+18/+4 đúng hệt): móc E/e/I/i/Y/y, ngã E/e/I/i/Y/y, huyền
+ *  Y/y. KHÔNG mở: breve+thanh (h lệch, hiện đang đúng — vd. A+breve+
+ *  sắc est 234 = thật), sắc+thanh (không xếp chồng, vd. A+sắc+sắc
+ *  thật 180), sừng+thanh làm m1 (hiện đang đúng). Base matrix giữ
+ *  luật cũ (móc+thanh mọi base, ngã+thanh chỉ u/U). */
+const NFD_STACK_TONE_V76: Readonly<Record<string, readonly number[]>> = {
+  E: [0x0309, 0x0303], e: [0x0309, 0x0303],
+  I: [0x0309, 0x0303], i: [0x0309, 0x0303],
+  Y: [0x0300, 0x0309, 0x0303], y: [0x0300, 0x0309, 0x0303],
+};
+/** Độ dời xếp chồng của mũ theo base, px @200 (a/o/u 18,8–19,0; A 21,8;
+ *  O 20,8; U 18,8 — anchor mũ cao thấp khác nhau theo glyph base).
+ *  V76: thêm 8 base mới đo tươi (E 20,8; Y 19,2; e 18,6; I/W/i/w/y
+ *  18,8). */
+const NFD_STACK_D_CIRC_V59: Readonly<Record<string, number>> = {
+  a: 18.8, A: 21.8, o: 19.0, O: 20.8, u: 18.8, U: 18.8,
+  E: 20.8, I: 18.8, W: 18.8, Y: 19.2, e: 18.6, i: 18.8, w: 18.8, y: 18.8,
+};
+/** Chiều cao xếp chồng h(m2) theo dấu thứ hai, px @200, lấy DIA làm mốc
+ *  0 (xem ghi chú V59 trên NFD_STACK_SINGLE_V59). */
+const NFD_STACK_H_V59: Readonly<Record<number, number>> = {
+  0x0301: 12, 0x0300: 12, 0x0309: 18, 0x0303: 4, 0x0304: -7, 0x0308: 0,
+};
+/** V60: mốc tham chiếu T(m1, base) = đỉnh thật @200px của cặp (m1, DIA)
+ *  ở chế độ compose — dùng khi d(m1) KHÔNG hằng số theo base nên không
+ *  tách được thành S1+d như V59 (sừng: d = 39/49/41/51 theo o/O/u/U;
+ *  vòng: 39,6/40,6/49,6/71,6 theo a/A/u/U; breve: 34/48 theo a/A).
+ *  T chỉ phụ thuộc hoa/thường (sừng 147/189; vòng 211,6/253,6) hoặc
+ *  từng base (breve a 182 / A 222); h(m2) vẫn dùng chung bảng V59.
+ *  Khóa bảng = đúng các base compose của cặp (m1, DIA) — base khác
+ *  (fallback) không có khóa nên giữ luật cũ. */
+const NFD_STACK_REF_V60: Readonly<Record<number, Readonly<Record<string, number>>>> = {
+  0x031b: { o: 147, O: 189, u: 147, U: 189 },
+  0x030a: { a: 211.6, A: 253.6, u: 211.6, U: 253.6 },
+  0x0306: { a: 182, A: 222 },
+  // V76: caron — d(pairDIA − S1) không hằng theo base (0 trên d/t;
+  // 39,8–40,4 phần lớn; l 41,6; s 44) nên không tách S1+d được, dùng
+  // T = đỉnh thật cặp (caron, DIA) @200 w400 đo tươi probe-v74-task1
+  // (h(macron) = −7 đúng hệt mọi base như V59). Không có khóa d/t
+  // (không xếp chồng: pairDIA = pairMACRON = S1 — xem nhánh riêng
+  // trong nfdStackAscFactor) nên giữ luật cũ ở đó.
+  0x030c: { C: 235, D: 235, E: 235, G: 235, L: 235, N: 235, R: 235, S: 235, T: 234.4, Z: 235, c: 193, e: 192.8, g: 193, l: 193.6, n: 193, r: 193, s: 193, z: 192.4 },
+};
+/** V61 (F4): bảng mô hình Liberation cho cụm NFD fallback (sinh bằng script
+ *  từ LiberationSans-Regular.ttf qua fontTools — KHÔNG gõ tay. upm 2048.
+ *  yMax/anchor trích từ glyphBBox + GPOS lk26 (MarkBasePos, class 2) và
+ *  lk29 (sừng). K = median(Chromium realAsc − HarfBuzz top) trên tập chạy
+ *  (680 cặp), làm tròn 2 chữ số; xem scratch/gen_lib_tables.py. */
+const NFD_LIB_MARK_V61: Readonly<Record<number, { anchorY: number; yMax: number; k40: number; k200: number }>> = {
+  0x0301: { anchorY: 1540, yMax: 1827, k40: 1.32, k200: 1.58 }, // ACUTE
+  0x0300: { anchorY: 1540, yMax: 1827, k40: 1.32, k200: 1.58 }, // GRAVE
+  0x0309: { anchorY: 1474, yMax: 1835, k40: 2.16, k200: 0.81 }, // HOOK
+  0x0303: { anchorY: 1200, yMax: 1469, k40: 0.31, k200: 0.54 }, // TILDE
+  0x0304: { anchorY: 1230, yMax: 1363, k40: 1.37, k200: 0.89 }, // MACRON
+  0x0306: { anchorY: 1200, yMax: 1466, k40: 0.37, k200: 0.83 }, // BREVE
+  0x030c: { anchorY: 1200, yMax: 1491, k40: 0.88, k200: 1.39 }, // CARON
+  0x0307: { anchorY: 1230, yMax: 1409, k40: 1.48, k200: 0.4 }, // DOT
+  0x0308: { anchorY: 1210, yMax: 1403, k40: 0.6, k200: 0.99 }, // DIA
+  0x030a: { anchorY: 1240, yMax: 1634, k40: 1.09, k200: 0.43 }, // RING
+  0x031b: { anchorY: 1020, yMax: 1484, k40: 1.02, k200: 1.08 }, // HORN
+  0x0302: { anchorY: 1200, yMax: 1491, k40: 0.88, k200: 1.39 }, // CIRC
+};
+/** Hiệu chỉnh chung khi glyph thắng là ký tự gốc (không phải dấu): [k40, k200]. */
+const NFD_LIB_CBASE_V61: readonly [number, number] = [1.2, 0.73];
+/** V62 (F4): hiệu chỉnh chung khi glyph thắng là ký tự gốc, theo chữ gốc
+ *  — median K trên các hàng BASE-winner của từng base (matrix V62 đo tươi,
+ *  winner xác định theo đỉnh đã hiệu chỉnh, xem nfdLiberationAscFactor;
+ *  [k40, k200] làm tròn 2 chữ số). Base không có trong bảng (vd. i/I) dùng
+ *  NFD_LIB_CBASE_V61 chung — median riêng cho i/I không ổn định (n=16
+ *  hàng BASE, split-half không cải thiện so với chung; xem f4-verdict.md §2). */
+const NFD_LIB_CBASE_BY_BASE_V62: Readonly<Record<string, readonly [number, number]>> = {
+  a: [1.2, 0.62],
+  A: [1.16, 0.49],
+  o: [1.22, 0.62],
+  O: [1.16, 0.8],
+  u: [1.51, 0.54],
+  U: [1.25, 0.95],
+};
+/** V63 (F4) — K theo glyph thắng (stage 2, task 2/3): K[glyph, size] =
+ *  ceil(đỉnh hinted nhẹ của glyph) − đỉnh không hinted, [k40, k200],
+ *  sinh bằng script từ LiberationSans-Regular.ttf (xem
+ *  scratch/light-k-g0.json; đỉnh hinted nhẹ = FreeType FT_LOAD_TARGET_LIGHT,
+ *  tức bytecode TrueType hinting ở chế độ light — chính là hintstyle=hintslight
+ *  của fontconfig hệ thống mà Chromium dùng). Cơ chế đã kiểm chứng: dùng
+ *  ceil(đỉnh light) thay cho (đỉnh không hinted + K) thì residual = 0,00
+ *  trên 1872 hàng Liberation-baseline, và bảng mark K V61 khớp đúng giá trị
+ *  này trên 10/12 dấu (2 dấu còn lại lệch 0,01 do làm tròn median).
+ *  Chỉ dùng khi glyph thắng là ký tự gốc trong mô hình Liberation
+ *  (nfdLiberationAscFactor); dấu thắng giữ bảng mark K V61 (đã chính xác).
+ *  Nội suy tuyến tính theo cỡ như cBase cũ. */
+const NFD_LIB_K_G0_V63: Readonly<Record<string, readonly [number, number]>> = {
+  'A': [0.48, 0.4], 'I': [0.48, 0.4], 'O': [0.07, 0.35], 'U': [0.48, 0.4],
+  'a': [0.48, 0.38], 'i': [1.02, 0.08], 'o': [0.48, 0.38], 'u': [0.87, 0.34],
+  'À': [1.31, 0.56], 'Á': [1.31, 0.56], 'Â': [1.04, 0.2], 'Ã': [0.88, 0.41],
+  'Ä': [0.52, 0.62], 'Å': [1.1, 0.49], 'Ì': [1.31, 0.56], 'Í': [1.31, 0.56],
+  'Î': [1.04, 1.2], 'Ï': [0.52, 1.62], 'Ò': [1.31, 0.56], 'Ó': [1.31, 0.56],
+  'Ô': [1.04, 1.2], 'Õ': [0.88, 0.41], 'Ö': [1.52, 0.62], 'Ù': [1.31, 0.56],
+  'Ú': [1.31, 0.56], 'Û': [1.04, 1.2], 'Ü': [1.52, 0.62], 'à': [1.55, 0.73],
+  'á': [1.55, 0.73], 'â': [0.88, 0.39], 'ã': [1.31, 0.54], 'ä': [0.6, 0.99],
+  'å': [1.75, 0.77], 'ì': [0.55, 0.73], 'í': [0.55, 0.73], 'î': [0.88, 0.39],
+  'ï': [0.6, 0.99], 'ò': [1.55, 0.73], 'ó': [1.55, 0.73], 'ô': [0.88, 0.39],
+  'õ': [1.31, 0.54], 'ö': [0.6, 0.99], 'ù': [1.55, 0.73], 'ú': [1.55, 0.73],
+  'û': [0.88, 0.39], 'ü': [0.6, 0.99], 'Ā': [0.95, 0.77], 'ā': [1.38, 0.89],
+  'Ă': [1.25, 0.27], 'ă': [1.51, 0.54], 'Ĩ': [0.88, 0.41], 'ĩ': [1.31, 0.54],
+  'Ī': [0.95, 0.77], 'ī': [0.38, 0.89], 'Ĭ': [1.25, 1.27], 'ĭ': [0.51, 0.54],
+  'İ': [1.29, 0.46], 'Ō': [0.95, 0.77], 'ō': [1.38, 0.89], 'Ŏ': [1.25, 1.27],
+  'ŏ': [1.51, 0.54], 'Ũ': [0.88, 0.41], 'ũ': [1.31, 0.54], 'Ū': [0.95, 0.77],
+  'ū': [1.38, 0.89], 'Ŭ': [1.25, 1.27], 'ŭ': [1.51, 0.54], 'Ů': [1.79, 0.95],
+  'ů': [1.75, 0.77], 'Ơ': [0.07, 0.35], 'ơ': [0.48, 0.38], 'Ư': [0.48, 0.4],
+  'ư': [0.87, 0.34], 'Ǎ': [1.04, 0.2], 'ǎ': [0.88, 0.39], 'Ǐ': [1.04, 1.2],
+  'ǐ': [0.88, 0.39], 'Ǒ': [1.04, 1.2], 'ǒ': [0.88, 0.39], 'Ǔ': [1.04, 1.2],
+  'ǔ': [0.88, 0.39], 'Ǘ': [1.16, 0.8], 'ǘ': [1.08, 0.39], 'Ǚ': [2.16, 0.8],
+  'ǚ': [1.41, 1.05], 'Ǜ': [1.16, 0.8], 'ǜ': [1.08, 0.39], 'Ǡ': [1.16, 0.8],
+  'ǡ': [0.91, 0.55], 'Ǻ': [0.79, 0.95], 'ǻ': [1.79, 0.95], 'Ȧ': [1.29, 0.46],
+  'ȧ': [1.02, 0.08], 'Ȯ': [1.29, 0.46], 'ȯ': [1.02, 0.08], 'Ȱ': [1.16, 0.8],
+  'ȱ': [0.91, 0.55], 'Ḯ': [1.16, 0.8], 'ḯ': [1.47, 1.34], 'Ṍ': [1.16, 0.8],
+  'ṍ': [1.12, 0.59], 'Ṑ': [1.16, 0.8], 'ṑ': [1.18, 0.88], 'Ṓ': [1.16, 0.8],
+  'ṓ': [1.18, 0.88], 'Ả': [1.16, 0.8], 'ả': [1.2, 0.98], 'Ấ': [1.16, 0.8],
+  'ấ': [1.26, 0.29], 'Ầ': [1.16, 0.8], 'ầ': [1.26, 1.29], 'Ẩ': [2.16, 0.8],
+  'ẩ': [1.71, 0.57], 'Ẫ': [1.16, 0.8], 'ẫ': [1.33, 0.66], 'Ỉ': [1.16, 0.8],
+  'ỉ': [0.79, 0.93], 'Ỏ': [1.16, 0.8], 'ỏ': [1.79, 0.93], 'Ố': [1.16, 0.8],
+  'ố': [1.26, 0.29], 'Ồ': [1.16, 0.8], 'ồ': [1.26, 1.29], 'Ổ': [2.16, 0.8],
+  'ổ': [1.71, 0.57], 'Ỗ': [1.16, 0.8], 'ỗ': [1.33, 0.66], 'Ủ': [1.16, 0.8],
+  'ủ': [1.79, 0.93],
+};
+/** V63 (F4): hình học BVP-native cho cụm i/I xếp chồng native (xem
+ *  nfdBvpNativeAscFactor) — anchor class-0 (GPOS MarkBasePos, lookup 1)
+ *  và yMax của ký tự gộp sẵn G0 = NFC(i/I + dấu thứ nhất), đơn vị font
+ *  BVP (upm 1000). Sinh bằng script từ 3 subset woff2 w400
+ *  (src-copy/public/fonts/BeVietnamPro-400-{latin,latin-ext,vietnamese}.woff2,
+ *  xem scratch/gpos-bvp-merged.json); giá trị trùng nhau giữa các subset
+ *  chứa cùng glyph. Chỉ 15 glyph có trong BVP — ĭ/ǐ/Ḯ/ḯ/Ǐ/Ǐ KHÔNG có
+ *  glyph BVP nên vắng mặt (cụm đó về Liberation, đúng như đo thật). */
+const NFD_BVP_ANCHOR_V63: Readonly<Record<string, number>> = {
+  'ì': 799, 'í': 781, 'î': 664, 'ï': 734, 'ĩ': 742,
+  'Ī': 941, 'ī': 731, 'İ': 957, 'Ỉ': 1038, 'ỉ': 828,
+  'Ì': 1009, 'Í': 991, 'Î': 874, 'Ï': 944, 'Ĩ': 952,
+};
+const NFD_BVP_YMAX_V63: Readonly<Record<string, number>> = {
+  'ì': 791, 'í': 791, 'î': 773, 'ï': 734, 'ĩ': 752,
+  'Ī': 908, 'ī': 698, 'İ': 964, 'Ỉ': 1034, 'ỉ': 824,
+  'Ì': 1001, 'Í': 1001, 'Î': 983, 'Ï': 944, 'Ĩ': 962,
+};
+/** V63 (F4): dấu thứ hai trên đường BVP-native — anchorY/yMax (GPOS,
+ *  upm 1000) + K_BVP [k40, k200]. K_BVP = K_lib (bảng V61) + median
+ *  residual (real − (top hình học + K_lib)) trên 46 hàng native
+ *  (matrix-i đo tươi; residual HẰNG SỐ theo từng dấu — vd. DIA @200
+ *  −0,79 trên cả 15 hàng, HOOK @40 −2,12 trên cả 4 hàng — nên median
+ *  là hằng số thật, không phải fit nhiễu; held-out split-half phân tầng
+ *  theo dấu: 0 hàng xấu cả 2 chiều, xem f4-verdict.md §1). */
+const NFD_BVP_MARK_V63: Readonly<Record<number, { anchorY: number; yMax: number; k40: number; k200: number }>> = {
+  0x0301: { anchorY: 530, yMax: 791, k40: 0.36, k200: 0.8 }, // ACUTE
+  0x0300: { anchorY: 530, yMax: 791, k40: 0.36, k200: 0.8 }, // GRAVE
+  0x0309: { anchorY: 530, yMax: 824, k40: 0.04, k200: 0.2 }, // HOOK
+  0x0303: { anchorY: 530, yMax: 752, k40: 0.92, k200: 0.6 }, // TILDE
+  0x0304: { anchorY: 545, yMax: 713, k40: 0.48, k200: 0.4 }, // MACRON
+  0x0308: { anchorY: 530, yMax: 734, k40: 0.64, k200: 0.2 }, // DIA
+};
+/** V64 (F4): hệ số ascent cho cụm NFD ĐƠN i/I — base trơn i/I + đúng 1 dấu
+ *  trên, weight 400, [f40, f200] nội suy tuyến tính ở cỡ giữa (như
+ *  nfdLibCorrV61). Sinh bằng script từ font, KHÔNG fit từ số đo
+ *  (scratch/gen_single_ii_v64.py): đỉnh = ceil(đỉnh light TARGET_LIGHT)
+ *  của glyph render — BVP (theo cmap + unicode-range trong src/index.css)
+ *  hoặc Liberation (glyph gộp khi có, cụm base+mark theo GPOS attach khi
+ *  không: i+chấm, i/I+sừng, i/I+vòng) — rồi hệ số = (đỉnh − 0,3)/size.
+ *  Validation trên 48 hàng đo tươi matrix-i: dự báo khớp thật đúng 0,00px
+ *  trên 24/24 hàng (bad 0/0, trước đó est xấu 19/6); split-half theo dấu
+ *  (A: sắc/móc/macron/chấm/vòng/mũ, B: huyền/ngã/breve/caron/dia/sừng)
+ *  mỗi nửa bad 0/0 cả 2 cỡ — bảng không có tham số nào fit từ số đo nên
+ *  đây là kiểm chứng thuần, không phải ghi nhớ.
+ *  Cơ chế (đo thật): dấu đơn THAY chấm của i/I (glyph gộp) nên đỉnh =
+ *  đỉnh glyph gộp, không phải max(chấm i 0,755×, dấu) như luật class cũ
+ *  (vd. i+macron thật 140 = ī 0,70×, luật cũ max → 151; I+breve thật 175
+ *  = Ĭ Liberation 0,875×, luật cũ 0,97× → 194; i+chấm thật 172,18 = chấm
+ *  chồng lên chấm i, luật cũ 151). Nhóm A (sắc/huyền/móc/ngã/macron/dia
+ *  trên I, sắc/huyền/mũ trên i): cùng lệch −2/−3px như base a/A — hệ số
+ *  class cao hơn đỉnh glyph BVP đúng ~0,01×, bảng sửa luôn.
+ *  Ngoại lệ: VÒNG (0x030A) KHÔNG có trong bảng — giữ đường V54
+ *  (nfdFallbackAscFactor 0,966/0,9465) vì F4-120 pin est chính xác
+ *  (i+vòng 194@200/39@40, I+vòng 190@200/38@40); dự báo font cho vòng
+ *  cũng khớp thật nhưng đổi est sẽ vỡ pin.
+ *  I+chấm: cụm NFD render Liberation İ (đo probe-idot-nfd-v64: NFD 174
+ *  cả trước/sau khi load latin-ext, trong khi NFC 'İ' render BVP 193)
+ *  nên lấy glyph İ của Liberation — NFD≠NFC đã đo, không giả định.
+ *  Chỉ áp cho chuỗi NFD rời (dấu là code point riêng) — ký tự gộp sẵn
+ *  (í/ī/Ī…) giữ luật class cũ: NFD và NFC render khác nhau ở I+chấm
+ *  nên không thể dùng chung một hệ số, và đường gộp sẵn chia sẻ với
+ *  screen replay (F4-118/127) nên không chạm khi chưa đo riêng. */
+const NFD_SINGLE_II_V64: Readonly<Record<string, Readonly<Record<number, readonly [number, number]>>>> = {
+  i: { 0x0301: [0.7925, 0.7885], 0x0300: [0.7925, 0.7885], 0x0309: [0.8175, 0.8235], 0x0303: [0.7675, 0.7535], 0x0304: [0.6925, 0.6985], 0x0306: [0.7425, 0.7385], 0x030c: [0.7425, 0.7285], 0x0307: [0.8884, 0.8594], 0x0308: [0.7425, 0.7335], 0x031b: [0.7425, 0.7235], 0x0302: [0.7925, 0.7735] },
+  I: { 0x0301: [1.0175, 0.9985], 0x0300: [1.0175, 0.9985], 0x0309: [1.0425, 1.0335], 0x0303: [0.9675, 0.9635], 0x0304: [0.9175, 0.9085], 0x0306: [0.8925, 0.8735], 0x030c: [0.8925, 0.8785], 0x0307: [0.8925, 0.8685], 0x0308: [0.9675, 0.9435], 0x031b: [0.8792, 0.8652], 0x0302: [0.9925, 0.9835] },
+};
+/** V66 (F4): hệ số ascent cho cụm NFD ĐƠN a/A/o/O/u/U (base trơn + đúng
+ *  1 dấu trên, weight 400, [f40, f200] nội suy tuyến tính như bảng i/I).
+ *  Sinh bằng script từ font, KHÔNG fit từ số đo
+ *  (scratch/gen_single_6_v66.py): đỉnh = ceil(đỉnh light TARGET_LIGHT)
+ *  của glyph render — BVP (dấu có glyph kết hợp trong cmap BVP:
+ *  sắc/huyền/móc/ngã/macron/dia; mũ mọi base; vòng chỉ trên a/A) hoặc
+ *  Liberation (breve/caron/chấm/sừng/vòng trên o/O/u/U: cụm NFD render
+ *  Liberation — dấu không có glyph BVP nên cả cụm fallback; đỉnh =
+ *  đỉnh glyph gộp Liberation khi NFC có trong cmap Liberation, còn lại
+ *  cụm base+dấu theo GPOS attach V61). Validation: dự báo khớp thật
+ *  đúng 0,00px trên 72/72 ký tự × 2 cỡ (probe-singles-v66 tươi;
+ *  baseline xấu 49 @200 / 20 @40 — chưa tính 'u' trơn, xem dưới).
+ *  'u' trơn (thật 106 vs luật x-height 108 @200) KHÔNG có trong bảng
+ *  này — đó là hệ số chữ gốc, không phải dấu; V67 sửa riêng bằng
+ *  ASCENT_SPECIAL ['u'/'x'/'z' = 0,53] (yMax BVP 530/1000, phẳng mọi
+ *  weight — xem ghi chú ở ASCENT_SPECIAL). */
+const NFD_SINGLE_6_V66: Readonly<Record<string, Readonly<Record<number, readonly [number, number]>>>> = {
+  a: { 0x0301: [0.8175, 0.7885], 0x0300: [0.8175, 0.7885], 0x0309: [0.8175, 0.8235], 0x0303: [0.7425, 0.7485], 0x0304: [0.6925, 0.6985], 0x0306: [0.7675, 0.7385], 0x030c: [0.7425, 0.7285], 0x0307: [0.7425, 0.7235], 0x0308: [0.7425, 0.7335], 0x030a: [0.8675, 0.8585], 0x031b: [0.6351, 0.6211], 0x0302: [0.7925, 0.7735] },
+  A: { 0x0301: [1.0175, 0.9985], 0x0300: [1.0175, 0.9985], 0x0309: [1.0425, 1.0335], 0x0303: [0.9675, 0.9585], 0x0304: [0.9175, 0.9085], 0x0306: [0.8925, 0.8685], 0x030c: [0.8925, 0.8735], 0x0307: [0.8925, 0.8685], 0x0308: [0.9675, 0.9435], 0x030a: [1.0925, 1.0635], 0x031b: [0.8792, 0.8652], 0x0302: [0.9925, 0.9585] },
+  o: { 0x0301: [0.8175, 0.7935], 0x0300: [0.8175, 0.7935], 0x0309: [0.8175, 0.8235], 0x0303: [0.7425, 0.7535], 0x0304: [0.6925, 0.6985], 0x0306: [0.7675, 0.7385], 0x030c: [0.7425, 0.7285], 0x0307: [0.7425, 0.7235], 0x0308: [0.7425, 0.7335], 0x030a: [0.7980, 0.7790], 0x031b: [0.5425, 0.5385], 0x0302: [0.7925, 0.7735] },
+  O: { 0x0301: [1.0425, 1.0085], 0x0300: [1.0425, 1.0085], 0x0309: [1.0425, 1.0435], 0x0303: [0.9925, 0.9685], 0x0304: [0.9175, 0.9185], 0x0306: [0.8925, 0.8735], 0x030c: [0.8925, 0.8785], 0x0307: [0.8925, 0.8685], 0x0308: [0.9925, 0.9535], 0x030a: [0.9640, 0.9450], 0x031b: [0.6925, 0.6985], 0x0302: [0.9925, 0.9735] },
+  u: { 0x0301: [0.8175, 0.7885], 0x0300: [0.8175, 0.7885], 0x0309: [0.8175, 0.8235], 0x0303: [0.7675, 0.7535], 0x0304: [0.6925, 0.6985], 0x0306: [0.7675, 0.7385], 0x030c: [0.7425, 0.7285], 0x0307: [0.7029, 0.6739], 0x0308: [0.7425, 0.7335], 0x030a: [0.8425, 0.8085], 0x031b: [0.5425, 0.5285], 0x0302: [0.7925, 0.7735] },
+  U: { 0x0301: [1.0175, 0.9985], 0x0300: [1.0175, 0.9985], 0x0309: [1.0425, 1.0335], 0x0303: [0.9675, 0.9635], 0x0304: [0.9175, 0.9085], 0x0306: [0.8925, 0.8735], 0x030c: [0.8925, 0.8785], 0x0307: [0.8689, 0.8399], 0x0308: [0.9675, 0.9435], 0x030a: [0.9425, 0.9085], 0x031b: [0.6925, 0.6885], 0x0302: [1.0175, 0.9835] },
+};
+/** V67 (F4): bảng NFD_SINGLE_6 theo weight — cùng phương pháp sinh từ
+ *  font như V66 (scratch/gen_single_6_v67.py, BVP-{w} + Liberation),
+ *  KHÔNG fit từ số đo. Quy tắc render giữ nguyên V66 (BVP iff mark ∈
+ *  COVERED {0300,0301,0303,0304,0308,0309} hoặc CIRC, hoặc RING trên
+ *  a/A; còn lại Liberation); khác ở chỗ face Liberation theo weight:
+ *  Regular ở w≤500, Bold ở w≥600 (nhảy bước như rộng cặp V66 §2.1 —
+ *  vd. a+HORN thật 124,52 @400 → 148,77 @600; u+DOT 135,07 → 173,32;
+ *  U+RING 182 → 194; mô hình Regular ở w600 sai tới −24px, mô hình
+ *  Bold khớp 0,00px). 400 trỏ lại bảng V66 (không chép lại).
+ *  Validation (đo tươi browser preload đúng mọi weight,
+ *  scratch/singles-weights-v67.json — 72 ô × 6 weight × 2 cỡ = 864
+ *  hàng, KHÔNG dùng số nào trong lúc sinh bảng): dự báo khớp thật
+ *  0/864 xấu ở mọi weight (w300 0/0, w400 0/0, w500 0/0, w600 0/0,
+ *  w700 0/0, w900 0/0 — cả 2 cỡ; từng base 0 xấu; ô BVP 44/44 và ô
+ *  Liberation 28/28 đều 0 xấu ở w600/w900). Bảng phẳng w400 áp mọi
+ *  weight đã BÁC có số (w900 @200 xấu hơn cả luật cũ: 53 vs 48).
+ *  Weight ngoài 6 mức này → lookup miss → luật class cũ (không đổi).
+ *  Bảng precomp 8 ô NFD≠NFC theo weight: đỉnh glyph NFC BVP đo bằng
+ *  light_top trên face BVP-{w} (w400 tái hiện đúng hệt giá trị V66);
+ *  58 ô còn lại dùng chung bảng NFD này. Validation precomp
+ *  (scratch/precomp-6-weights-v67.json, 66 ký tự × 6 weight × 2 cỡ =
+ *  792 hàng): 0 xấu ở mọi weight. */
+const NFD_SINGLE_6_BY_WEIGHT_V67: Readonly<Record<number, Readonly<Record<string, Readonly<Record<number, readonly [number, number]>>>>>> = {
+  300: {
+    a: { 0x0301: [0.8175, 0.7835], 0x0300: [0.8175, 0.7835], 0x0309: [0.8175, 0.8135], 0x0303: [0.7425, 0.7435], 0x0304: [0.6925, 0.6885], 0x0306: [0.7675, 0.7385], 0x030c: [0.7425, 0.7285], 0x0307: [0.7425, 0.7235], 0x0308: [0.7425, 0.7235], 0x030a: [0.8675, 0.8385], 0x031b: [0.6351, 0.6211], 0x0302: [0.7925, 0.7685] },
+    A: { 0x0301: [1.0175, 0.9935], 0x0300: [1.0175, 0.9935], 0x0309: [1.0175, 1.0235], 0x0303: [0.9675, 0.9535], 0x0304: [0.8925, 0.8985], 0x0306: [0.8925, 0.8685], 0x030c: [0.8925, 0.8735], 0x0307: [0.8925, 0.8685], 0x0308: [0.9425, 0.9335], 0x030a: [1.0675, 1.0485], 0x031b: [0.8792, 0.8652], 0x0302: [0.9675, 0.9585] },
+    o: { 0x0301: [0.8175, 0.7835], 0x0300: [0.8175, 0.7835], 0x0309: [0.8175, 0.8135], 0x0303: [0.7425, 0.7485], 0x0304: [0.6925, 0.6885], 0x0306: [0.7675, 0.7385], 0x030c: [0.7425, 0.7285], 0x0307: [0.7425, 0.7235], 0x0308: [0.7425, 0.7235], 0x030a: [0.7980, 0.7790], 0x031b: [0.5425, 0.5385], 0x0302: [0.7925, 0.7685] },
+    O: { 0x0301: [1.0425, 1.0035], 0x0300: [1.0425, 1.0035], 0x0309: [1.0425, 1.0335], 0x0303: [0.9925, 0.9635], 0x0304: [0.9175, 0.9085], 0x0306: [0.8925, 0.8735], 0x030c: [0.8925, 0.8785], 0x0307: [0.8925, 0.8685], 0x0308: [0.9675, 0.9435], 0x030a: [0.9640, 0.9450], 0x031b: [0.6925, 0.6985], 0x0302: [0.9925, 0.9735] },
+    u: { 0x0301: [0.8175, 0.7835], 0x0300: [0.8175, 0.7835], 0x0309: [0.8175, 0.8135], 0x0303: [0.7425, 0.7435], 0x0304: [0.6925, 0.6885], 0x0306: [0.7675, 0.7385], 0x030c: [0.7425, 0.7285], 0x0307: [0.7029, 0.6739], 0x0308: [0.7425, 0.7235], 0x030a: [0.8425, 0.8085], 0x031b: [0.5425, 0.5285], 0x0302: [0.7925, 0.7685] },
+    U: { 0x0301: [1.0175, 0.9935], 0x0300: [1.0175, 0.9935], 0x0309: [1.0175, 1.0235], 0x0303: [0.9675, 0.9535], 0x0304: [0.8925, 0.8985], 0x0306: [0.8925, 0.8735], 0x030c: [0.8925, 0.8785], 0x0307: [0.8689, 0.8399], 0x0308: [0.9675, 0.9335], 0x030a: [0.9425, 0.9085], 0x031b: [0.6925, 0.6885], 0x0302: [1.0175, 0.9785] },
+  },
+  400: NFD_SINGLE_6_V66,
+  500: {
+    a: { 0x0301: [0.8175, 0.7885], 0x0300: [0.8175, 0.7885], 0x0309: [0.8425, 0.8285], 0x0303: [0.7675, 0.7585], 0x0304: [0.6925, 0.6985], 0x0306: [0.7675, 0.7385], 0x030c: [0.7425, 0.7285], 0x0307: [0.7425, 0.7235], 0x0308: [0.7425, 0.7435], 0x030a: [0.8675, 0.8585], 0x031b: [0.6351, 0.6211], 0x0302: [0.7925, 0.7735] },
+    A: { 0x0301: [1.0175, 0.9985], 0x0300: [1.0175, 0.9985], 0x0309: [1.0425, 1.0385], 0x0303: [0.9925, 0.9685], 0x0304: [0.9175, 0.9085], 0x0306: [0.8925, 0.8685], 0x030c: [0.8925, 0.8735], 0x0307: [0.8925, 0.8685], 0x0308: [0.9675, 0.9485], 0x030a: [1.0925, 1.0685], 0x031b: [0.8792, 0.8652], 0x0302: [0.9675, 0.9585] },
+    o: { 0x0301: [0.8175, 0.7885], 0x0300: [0.8175, 0.7885], 0x0309: [0.8425, 0.8285], 0x0303: [0.7675, 0.7585], 0x0304: [0.7175, 0.7035], 0x0306: [0.7675, 0.7385], 0x030c: [0.7425, 0.7285], 0x0307: [0.7425, 0.7235], 0x0308: [0.7425, 0.7435], 0x030a: [0.7980, 0.7790], 0x031b: [0.5425, 0.5385], 0x0302: [0.7925, 0.7735] },
+    O: { 0x0301: [1.0425, 1.0085], 0x0300: [1.0425, 1.0085], 0x0309: [1.0425, 1.0485], 0x0303: [1.0175, 0.9785], 0x0304: [0.9175, 0.9185], 0x0306: [0.8925, 0.8735], 0x030c: [0.8925, 0.8785], 0x0307: [0.8925, 0.8685], 0x0308: [0.9925, 0.9635], 0x030a: [0.9640, 0.9450], 0x031b: [0.6925, 0.6985], 0x0302: [0.9925, 0.9735] },
+    u: { 0x0301: [0.8175, 0.7885], 0x0300: [0.8175, 0.7885], 0x0309: [0.8425, 0.8285], 0x0303: [0.7675, 0.7585], 0x0304: [0.6925, 0.6985], 0x0306: [0.7675, 0.7385], 0x030c: [0.7425, 0.7285], 0x0307: [0.7029, 0.6739], 0x0308: [0.7425, 0.7435], 0x030a: [0.8425, 0.8085], 0x031b: [0.5425, 0.5285], 0x0302: [0.7925, 0.7735] },
+    U: { 0x0301: [1.0175, 0.9985], 0x0300: [1.0175, 0.9985], 0x0309: [1.0425, 1.0385], 0x0303: [0.9675, 0.9685], 0x0304: [0.9175, 0.9085], 0x0306: [0.8925, 0.8735], 0x030c: [0.8925, 0.8785], 0x0307: [0.8689, 0.8399], 0x0308: [0.9675, 0.9535], 0x030a: [0.9425, 0.9085], 0x031b: [0.6925, 0.6885], 0x0302: [1.0175, 0.9835] },
+  },
+  600: {
+    a: { 0x0301: [0.8175, 0.7835], 0x0300: [0.8175, 0.7835], 0x0309: [0.8425, 0.8285], 0x0303: [0.7675, 0.7585], 0x0304: [0.7175, 0.7035], 0x0306: [0.7425, 0.7385], 0x030c: [0.7675, 0.7485], 0x0307: [0.7425, 0.7235], 0x0308: [0.7425, 0.7485], 0x030a: [0.8925, 0.8585], 0x031b: [0.7663, 0.7423], 0x0302: [0.7925, 0.7735] },
+    A: { 0x0301: [1.0175, 0.9935], 0x0300: [1.0175, 0.9935], 0x0309: [1.0425, 1.0385], 0x0303: [0.9925, 0.9685], 0x0304: [0.9175, 0.9135], 0x0306: [0.8925, 0.8835], 0x030c: [0.9175, 0.8985], 0x0307: [0.8675, 0.8585], 0x0308: [0.9925, 0.9585], 0x030a: [1.0925, 1.0685], 0x031b: [0.9128, 0.8888], 0x0302: [0.9675, 0.9585] },
+    o: { 0x0301: [0.8175, 0.7885], 0x0300: [0.8175, 0.7885], 0x0309: [0.8425, 0.8285], 0x0303: [0.7675, 0.7635], 0x0304: [0.7175, 0.7035], 0x0306: [0.7425, 0.7385], 0x030c: [0.7675, 0.7485], 0x0307: [0.7425, 0.7235], 0x0308: [0.7425, 0.7485], 0x030a: [0.7870, 0.7730], 0x031b: [0.5425, 0.5385], 0x0302: [0.7925, 0.7735] },
+    O: { 0x0301: [1.0425, 1.0035], 0x0300: [1.0425, 1.0035], 0x0309: [1.0425, 1.0485], 0x0303: [1.0175, 0.9785], 0x0304: [0.9175, 0.9235], 0x0306: [0.9175, 0.8835], 0x030c: [0.9175, 0.8985], 0x0307: [0.8925, 0.8585], 0x0308: [0.9925, 0.9685], 0x030a: [0.9530, 0.9390], 0x031b: [0.6925, 0.6985], 0x0302: [0.9925, 0.9685] },
+    u: { 0x0301: [0.8175, 0.7835], 0x0300: [0.8175, 0.7835], 0x0309: [0.8425, 0.8285], 0x0303: [0.7675, 0.7635], 0x0304: [0.7175, 0.7035], 0x0306: [0.7425, 0.7385], 0x030c: [0.7675, 0.7485], 0x0307: [0.8841, 0.8651], 0x0308: [0.7425, 0.7485], 0x030a: [0.8175, 0.8035], 0x031b: [0.5425, 0.5285], 0x0302: [0.7925, 0.7735] },
+    U: { 0x0301: [1.0175, 0.9935], 0x0300: [1.0175, 0.9935], 0x0309: [1.0425, 1.0385], 0x0303: [0.9675, 0.9735], 0x0304: [0.9175, 0.9135], 0x0306: [0.9175, 0.8835], 0x030c: [0.9175, 0.8985], 0x0307: [0.8841, 0.8651], 0x0308: [0.9925, 0.9585], 0x030a: [0.9925, 0.9685], 0x031b: [0.6925, 0.6885], 0x0302: [1.0175, 0.9835] },
+  },
+  700: {
+    a: { 0x0301: [0.8175, 0.7835], 0x0300: [0.8175, 0.7835], 0x0309: [0.8425, 0.8335], 0x0303: [0.7675, 0.7685], 0x0304: [0.7175, 0.7035], 0x0306: [0.7425, 0.7385], 0x030c: [0.7675, 0.7485], 0x0307: [0.7425, 0.7235], 0x0308: [0.7675, 0.7585], 0x030a: [0.8925, 0.8585], 0x031b: [0.7663, 0.7423], 0x0302: [0.7925, 0.7735] },
+    A: { 0x0301: [1.0175, 0.9935], 0x0300: [1.0175, 0.9935], 0x0309: [1.0425, 1.0435], 0x0303: [0.9925, 0.9785], 0x0304: [0.9175, 0.9135], 0x0306: [0.8925, 0.8835], 0x030c: [0.9175, 0.8985], 0x0307: [0.8675, 0.8585], 0x0308: [0.9925, 0.9685], 0x030a: [1.0925, 1.0685], 0x031b: [0.9128, 0.8888], 0x0302: [0.9675, 0.9585] },
+    o: { 0x0301: [0.8175, 0.7835], 0x0300: [0.8175, 0.7835], 0x0309: [0.8425, 0.8335], 0x0303: [0.7675, 0.7685], 0x0304: [0.7175, 0.7085], 0x0306: [0.7425, 0.7385], 0x030c: [0.7675, 0.7485], 0x0307: [0.7425, 0.7235], 0x0308: [0.7675, 0.7585], 0x030a: [0.7870, 0.7730], 0x031b: [0.5425, 0.5385], 0x0302: [0.7925, 0.7735] },
+    O: { 0x0301: [1.0425, 1.0035], 0x0300: [1.0425, 1.0035], 0x0309: [1.0675, 1.0535], 0x0303: [1.0175, 0.9885], 0x0304: [0.9175, 0.9235], 0x0306: [0.9175, 0.8835], 0x030c: [0.9175, 0.8985], 0x0307: [0.8925, 0.8585], 0x0308: [0.9925, 0.9785], 0x030a: [0.9530, 0.9390], 0x031b: [0.6925, 0.6985], 0x0302: [0.9925, 0.9685] },
+    u: { 0x0301: [0.8175, 0.7835], 0x0300: [0.8175, 0.7835], 0x0309: [0.8425, 0.8335], 0x0303: [0.7675, 0.7685], 0x0304: [0.7175, 0.7035], 0x0306: [0.7425, 0.7385], 0x030c: [0.7675, 0.7485], 0x0307: [0.8841, 0.8651], 0x0308: [0.7675, 0.7585], 0x030a: [0.8175, 0.8035], 0x031b: [0.5425, 0.5285], 0x0302: [0.7925, 0.7735] },
+    U: { 0x0301: [1.0175, 0.9935], 0x0300: [1.0175, 0.9935], 0x0309: [1.0425, 1.0435], 0x0303: [0.9925, 0.9785], 0x0304: [0.9175, 0.9135], 0x0306: [0.9175, 0.8835], 0x030c: [0.9175, 0.8985], 0x0307: [0.8841, 0.8651], 0x0308: [0.9925, 0.9685], 0x030a: [0.9925, 0.9685], 0x031b: [0.6925, 0.6885], 0x0302: [1.0175, 0.9835] },
+  },
+  900: {
+    a: { 0x0301: [0.7925, 0.7785], 0x0300: [0.7925, 0.7785], 0x0309: [0.8425, 0.8385], 0x0303: [0.7925, 0.7735], 0x0304: [0.7175, 0.7085], 0x0306: [0.7425, 0.7385], 0x030c: [0.7675, 0.7485], 0x0307: [0.7425, 0.7235], 0x0308: [0.7925, 0.7735], 0x030a: [0.8925, 0.8585], 0x031b: [0.7663, 0.7423], 0x0302: [0.7925, 0.7785] },
+    A: { 0x0301: [1.0175, 0.9885], 0x0300: [1.0175, 0.9885], 0x0309: [1.0425, 1.0485], 0x0303: [0.9925, 0.9885], 0x0304: [0.9175, 0.9185], 0x0306: [0.8925, 0.8835], 0x030c: [0.9175, 0.8985], 0x0307: [0.8675, 0.8585], 0x0308: [0.9925, 0.9835], 0x030a: [1.0925, 1.0685], 0x031b: [0.9128, 0.8888], 0x0302: [0.9675, 0.9585] },
+    o: { 0x0301: [0.7925, 0.7785], 0x0300: [0.7925, 0.7785], 0x0309: [0.8425, 0.8385], 0x0303: [0.7925, 0.7735], 0x0304: [0.7175, 0.7085], 0x0306: [0.7425, 0.7385], 0x030c: [0.7675, 0.7485], 0x0307: [0.7425, 0.7235], 0x0308: [0.7925, 0.7735], 0x030a: [0.7870, 0.7730], 0x031b: [0.5425, 0.5385], 0x0302: [0.7925, 0.7785] },
+    O: { 0x0301: [1.0175, 0.9985], 0x0300: [1.0175, 0.9985], 0x0309: [1.0675, 1.0585], 0x0303: [1.0175, 0.9935], 0x0304: [0.9425, 0.9285], 0x0306: [0.9175, 0.8835], 0x030c: [0.9175, 0.8985], 0x0307: [0.8925, 0.8585], 0x0308: [1.0175, 0.9935], 0x030a: [0.9530, 0.9390], 0x031b: [0.6925, 0.6985], 0x0302: [0.9925, 0.9685] },
+    u: { 0x0301: [0.7925, 0.7785], 0x0300: [0.7925, 0.7785], 0x0309: [0.8425, 0.8385], 0x0303: [0.7925, 0.7785], 0x0304: [0.7175, 0.7085], 0x0306: [0.7425, 0.7385], 0x030c: [0.7675, 0.7485], 0x0307: [0.8841, 0.8651], 0x0308: [0.7925, 0.7735], 0x030a: [0.8175, 0.8035], 0x031b: [0.5425, 0.5285], 0x0302: [0.7925, 0.7785] },
+    U: { 0x0301: [1.0175, 0.9885], 0x0300: [1.0175, 0.9885], 0x0309: [1.0425, 1.0485], 0x0303: [0.9925, 0.9885], 0x0304: [0.9175, 0.9185], 0x0306: [0.9175, 0.8835], 0x030c: [0.9175, 0.8985], 0x0307: [0.8841, 0.8651], 0x0308: [0.9925, 0.9835], 0x030a: [0.9925, 0.9685], 0x031b: [0.6925, 0.6885], 0x0302: [1.0175, 0.9885] },
+  },
+};
+
+/** yMax (font units, upm 2048) của ký tự đầu R = NFC(base + dấu). */
+const NFD_LIB_YMAX_V61: Readonly<Record<string, number>> = {
+  "A": 1409,
+  "O": 1430,
+  "U": 1409,
+  "a": 1102,
+  "o": 1102,
+  "u": 1082,
+  "À": 1776,
+  "Á": 1776,
+  "Â": 1790,
+  "Ã": 1798,
+  "Ä": 1714,
+  "Å": 1787,
+  "Ò": 1776,
+  "Ó": 1776,
+  "Ô": 1790,
+  "Õ": 1798,
+  "Ö": 1714,
+  "Ù": 1776,
+  "Ú": 1776,
+  "Û": 1790,
+  "Ü": 1714,
+  "à": 1508,
+  "á": 1508,
+  "â": 1491,
+  "ã": 1469,
+  "ä": 1403,
+  "å": 1651,
+  "ò": 1508,
+  "ó": 1508,
+  "ô": 1491,
+  "õ": 1469,
+  "ö": 1403,
+  "ù": 1508,
+  "ú": 1508,
+  "û": 1491,
+  "ü": 1403,
+  "Ā": 1692,
+  "ā": 1363,
+  "Ă": 1779,
+  "ă": 1510,
+  "Ō": 1692,
+  "ō": 1363,
+  "Ŏ": 1779,
+  "ŏ": 1510,
+  "Ũ": 1798,
+  "ũ": 1469,
+  "Ū": 1692,
+  "ū": 1363,
+  "Ŭ": 1779,
+  "ŭ": 1510,
+  "Ů": 1854,
+  "ů": 1651,
+  "Ơ": 1430,
+  "ơ": 1102,
+  "Ư": 1409,
+  "ư": 1082,
+  "Ǎ": 1790,
+  "ǎ": 1491,
+  "Ǒ": 1790,
+  "ǒ": 1491,
+  "Ǔ": 1790,
+  "ǔ": 1491,
+  "Ǘ": 1835,
+  "ǘ": 1788,
+  "Ǚ": 1835,
+  "ǚ": 1771,
+  "Ǜ": 1835,
+  "ǜ": 1788,
+  "Ǡ": 1835,
+  "ǡ": 1643,
+  "Ǻ": 1854,
+  "ǻ": 1854,
+  "Ȧ": 1777,
+  "ȧ": 1484,
+  "Ȯ": 1777,
+  "ȯ": 1484,
+  "Ȱ": 1835,
+  "ȱ": 1643,
+  "Ṍ": 1835,
+  "ṍ": 1786,
+  "Ṑ": 1835,
+  "ṑ": 1783,
+  "Ṓ": 1835,
+  "ṓ": 1783,
+  "Ả": 1835,
+  "ả": 1526,
+  "Ấ": 1835,
+  "ấ": 1574,
+  "Ầ": 1835,
+  "ầ": 1574,
+  "Ẩ": 1835,
+  "ẩ": 1653,
+  "Ẫ": 1835,
+  "ẫ": 1775,
+  "Ỏ": 1835,
+  "ỏ": 1547,
+  "Ố": 1835,
+  "ố": 1574,
+  "Ồ": 1835,
+  "ồ": 1574,
+  "Ổ": 1835,
+  "ổ": 1653,
+  "Ỗ": 1835,
+  "ỗ": 1775,
+  "Ủ": 1835,
+  "ủ": 1547,
+  // V62 (F4): họ i — yMax sinh bằng script từ LiberationSans-Regular.ttf
+  // (fontTools glyf yMax; xem scratch/v62-i-tables.txt).
+  "I": 1409,
+  "i": 1484,
+  "Ì": 1776,
+  "Í": 1776,
+  "Î": 1790,
+  "Ï": 1714,
+  "ì": 1508,
+  "í": 1508,
+  "î": 1491,
+  "ï": 1403,
+  "Ĩ": 1798,
+  "ĩ": 1469,
+  "Ī": 1692,
+  "ī": 1363,
+  "Ĭ": 1779,
+  "ĭ": 1510,
+  "İ": 1777,
+  "Ǐ": 1790,
+  "ǐ": 1491,
+  "Ḯ": 1835,
+  "ḯ": 1768,
+  "Ỉ": 1835,
+  "ỉ": 1547,
+  // V75 (F4): yMax Liberation của ký tự chấm dưới — chỉ cho nhánh
+  // hình+chấm dưới trong nfdLiberationAscFactor (sinh bằng script từ
+  // LiberationSans-Regular.ttf qua fontTools, như bảng V61: ẹ/ọ 1102,
+  // ụ 1082, Ẹ 1409, Ọ 1430, Ụ 1409).
+  "ẹ": 1102,
+  "ọ": 1102,
+  "ụ": 1082,
+  "Ẹ": 1409,
+  "Ọ": 1430,
+  "Ụ": 1409,
+};
+/** Anchor class 2 (lk26) của ký tự đầu R — chỉ các ký tự cần gắn dấu. */
+const NFD_LIB_ANCHOR2_V61: Readonly<Record<string, number>> = {
+  "A": 1540,
+  "O": 1540,
+  "U": 1540,
+  "a": 1200,
+  "o": 1200,
+  "u": 1200,
+  "À": 1540,
+  "Á": 1540,
+  "Â": 1540,
+  "Ã": 1540,
+  "Ä": 1540,
+  "Å": 1540,
+  "Ò": 1540,
+  "Ó": 1540,
+  "Ô": 1540,
+  "Õ": 1540,
+  "Ö": 1540,
+  "Ù": 1540,
+  "Ú": 1540,
+  "Û": 1540,
+  "Ü": 1540,
+  "à": 1580,
+  "á": 1200,
+  "â": 1580,
+  "ã": 1580,
+  "ä": 1580,
+  "å": 1580,
+  "ò": 1540,
+  "ó": 1540,
+  "ô": 1540,
+  "õ": 1540,
+  "ö": 1540,
+  "ù": 1540,
+  "ú": 1540,
+  "û": 1540,
+  "ü": 1540,
+  "Ā": 1540,
+  "ā": 1200,
+  "Ă": 1540,
+  "ă": 1200,
+  "Ō": 1540,
+  "ō": 1540,
+  "Ŏ": 1540,
+  "ŏ": 1540,
+  "Ũ": 1540,
+  "ũ": 1200,
+  "Ū": 1540,
+  "ū": 1200,
+  "Ŭ": 1540,
+  "ŭ": 1200,
+  "Ů": 1540,
+  "ů": 1200,
+  "Ơ": 1540,
+  "ơ": 1540,
+  "Ư": 1540,
+  "ư": 1200,
+  "Ǎ": 1540,
+  "ǎ": 1200,
+  "Ǒ": 1540,
+  "ǒ": 1540,
+  "Ǔ": 1540,
+  "ǔ": 1200,
+  "Ȧ": 1540,
+  "ȧ": 1200,
+  "Ȯ": 1540,
+  "ȯ": 1540,
+  "Ả": 1540,
+  "ả": 1200,
+  "Ỏ": 1880,
+  "ỏ": 1540,
+  "Ủ": 1540,
+  "ủ": 1580,
+  // V62 (F4): họ i — anchor class 2 (lk26) sinh bằng script từ font.
+  "I": 1540,
+  "i": 1580,
+  "Ì": 1540,
+  "Í": 1540,
+  "Î": 1540,
+  "Ï": 1540,
+  "ì": 1540,
+  "í": 1540,
+  "î": 1540,
+  "ï": 1540,
+  "Ĩ": 1540,
+  "ĩ": 1540,
+  "Ī": 1540,
+  "ī": 1540,
+  "Ĭ": 1540,
+  "ĭ": 1540,
+  "İ": 1540,
+  "Ǐ": 1540,
+  "ǐ": 1580,
+  "Ỉ": 1540,
+  "ỉ": 1580,
+  // V75 (F4): anchor class 2 (lk26) Liberation của ký tự chấm dưới —
+  // chỉ cho nhánh hình+chấm dưới trong nfdLiberationAscFactor (sinh
+  // bằng script từ LiberationSans-Regular.ttf, như bảng V61: thường
+  // 1200, hoa 1540).
+  "ẹ": 1200,
+  "ọ": 1200,
+  "ụ": 1200,
+  "Ẹ": 1540,
+  "Ọ": 1540,
+  "Ụ": 1540,
+};
+/** Anchor sừng (lk29) của ký tự đầu R — chỉ các ký tự có anchor sừng. */
+const NFD_LIB_ANCHOR_HORN_V61: Readonly<Record<string, number>> = {
+  "A": 1300,
+  "O": 1300,
+  "U": 1300,
+  "a": 800,
+  "o": 800,
+  "u": 1000,
+  "Ò": 1300,
+  "Ó": 1300,
+  "Õ": 1300,
+  "Ù": 1300,
+  "Ú": 1300,
+  "ò": 800,
+  "ó": 800,
+  "õ": 800,
+  "ù": 1000,
+  "ú": 1000,
+  "Ũ": 1300,
+  "ũ": 1000,
+  "Ỏ": 1300,
+  "ỏ": 800,
+  "Ủ": 1300,
+  "ủ": 1000,
+  // V62 (F4): họ i — anchor sừng (lk29) sinh bằng script từ font; các ký
+  // tự gộp sẵn họ i khác không có anchor sừng (yoff = 0 như luật cũ).
+  "I": 1300,
+  "i": 1000,
+};
+
+/** V61 (F4): cụm (base, m1, m2) có phải compose (BVP render khác Liberation)
+ *  — tức mô hình Liberation KHÔNG được áp. Quy tắc đo thật trên matrix
+ *  (khớp tập fallback thực nghiệm 680/680 @200; 8 hàng o-HORN @40 lệch do
+ *  hinting nhưng stackFactor đã lo, hàm này không bao giờ chạy vào đó).
+ *  V62: giữ nguyên quy tắc cho base i/I (không sửa) — khớp oracle fallback
+ *  278/288 @200, 276/288 @40 (10 hàng lệch là BVP xếp chồng native
+ *  ngã+thanh / I+chấm+macron/dia, libPred ≈ est cũ nên không xấu thêm quá
+ *  1 hàng biên; xem f4-verdict.md §5):
+ *  - m2 là shape (breve/caron/circ/dot/ring) → luôn fallback.
+ *  - m2 ∈ {dia, macron}: compose nếu m1 ∈ {tone, macron, dia, circ}, hoặc
+ *    breve chỉ trên a/A, vòng chỉ trên a/A/u/U, sừng chỉ trên o/O/u/U.
+ *  - m2 là tone: compose nếu m1 là móc, hoặc ngã chỉ trên u/U, breve chỉ
+ *    trên a/A, sừng chỉ trên o/O/u/U.
+ *  - m2 là sừng: compose chỉ khi m1 là móc trên o/O/u/U. */
+function nfdLiberationIsCompose(baseLetter: string, m1: number, m2: number): boolean {
+  const isTone = (c: number): boolean => c === 0x0301 || c === 0x0300 || c === 0x0309 || c === 0x0303;
+  const isShape = (c: number): boolean => c === 0x0306 || c === 0x030c || c === 0x0302 || c === 0x0307 || c === 0x030a;
+  if (isShape(m2)) return false;
+  if (m2 === 0x0308 || m2 === 0x0304) {
+    if (isTone(m1) || m1 === 0x0304 || m1 === 0x0308 || m1 === 0x0302) return true;
+    if (m1 === 0x0306 && (baseLetter === 'a' || baseLetter === 'A')) return true;
+    if (m1 === 0x030a && (baseLetter === 'a' || baseLetter === 'A' || baseLetter === 'u' || baseLetter === 'U')) return true;
+    if (m1 === 0x031b && (baseLetter === 'o' || baseLetter === 'O' || baseLetter === 'u' || baseLetter === 'U')) return true;
+    return false;
+  }
+  if (isTone(m2)) {
+    if (m1 === 0x0309) return true;
+    if (m1 === 0x0303 && (baseLetter === 'u' || baseLetter === 'U')) return true;
+    if (m1 === 0x0306 && (baseLetter === 'a' || baseLetter === 'A')) return true;
+    if (m1 === 0x031b && (baseLetter === 'o' || baseLetter === 'O' || baseLetter === 'u' || baseLetter === 'U')) return true;
+    return false;
+  }
+  if (m2 === 0x031b) {
+    return m1 === 0x0309 && (baseLetter === 'o' || baseLetter === 'O' || baseLetter === 'u' || baseLetter === 'U');
+  }
+  return false;
+}
+/** Nội suy tuyến tính hiệu chỉnh K theo cỡ, kẹp ngoài [40, 200] (chưa đo
+ *  ngoài khoảng; @400 đo thử cho thấy K lớn hơn nhiều nên không ngoại suy).
+ *  V62: khi glyph thắng là ký tự gốc thì K theo chữ gốc (bảng
+ *  NFD_LIB_CBASE_BY_BASE_V62); base không có trong bảng dùng chung V61. */
+function nfdLibCorrV61(winMark: number | null, sizePx: number, baseLetter?: string, g0?: string): number {
+  const t = sizePx <= 40 ? 0 : sizePx >= 200 ? 1 : (sizePx - 40) / 160;
+  if (winMark === null) {
+    // V63: K theo glyph gốc thắng (bảng NFD_LIB_K_G0_V63, sinh từ font);
+    // G0 nào vắng mặt thì về cBase theo chữ gốc như cũ.
+    const byG0 = g0 !== undefined ? NFD_LIB_K_G0_V63[g0] : undefined;
+    const byBase = baseLetter !== undefined ? NFD_LIB_CBASE_BY_BASE_V62[baseLetter] : undefined;
+    const cb = byG0 ?? byBase ?? NFD_LIB_CBASE_V61;
+    return cb[0] + (cb[1] - cb[0]) * t;
+  }
+  const rec = NFD_LIB_MARK_V61[winMark];
+  if (!rec) {
+    const byBase = baseLetter !== undefined ? NFD_LIB_CBASE_BY_BASE_V62[baseLetter] : undefined;
+    const cb = byBase ?? NFD_LIB_CBASE_V61;
+    return cb[0] + (cb[1] - cb[0]) * t;
+  }
+  return rec.k40 + (rec.k200 - rec.k40) * t;
+}
+/** V61 (F4): mô hình Liberation cho cụm NFD fallback — base trơn + đúng 2 dấu
+ *  trên, khi stackFactor không áp. Cơ chế đo thật (Chromium headless +
+ *  HarfBuzz + fontTools trên LiberationSans-Regular.ttf, upm 2048):
+ *  - Blink chuẩn hoá NFD→NFC trước khi shape: NFD(base+m1+m2) cho ascent
+ *    giống hệt NFC(base+m1)+m2 trong 1px trên 936/936 hàng.
+ *  - Sau chuẩn hoá, R = baseChar + dấu thừa (0–2 dấu). Đỉnh = max(yMax(G0),
+ *    attach(G0,m1)+yMax(m1), yMax(m2)): dấu thứ hai ở offset mặc định 0
+ *    (quy tắc 3-glyph — HarfBuzz không áp mkmk khi render 3 glyph; kiểm
+ *    chứng 46/46 hàng trong miền + 8 chuỗi ngoài miền). Mô phỏng R-space
+ *    khớp HarfBuzz top trong 1px @200 trên 936/936 hàng.
+ *  - Hiệu chỉnh K = Chromium realAsc − HarfBuzz top: hằng số rất chặt theo
+ *    từng glyph thắng (±0,01), nội suy tuyến tính theo cỡ giữa @40 và @200.
+ *    K theo dấu thắng, K chung cBase khi glyph thắng là ký tự gốc.
+ *  V62 (F4) — 3 thay đổi, xem f4-verdict.md §2 (đo tươi, held-out split-half):
+ *  - Chọn glyph thắng theo đỉnh ĐÃ HIỆU CHỈNH (top + K), không phải top thô:
+ *    dấu thắng có K lớn (vd. sắc 1,58) có thể vượt ký tự gốc dù top thô thấp
+ *    hơn ~0,4px (vd. ǎ+sắc: top dấu 145,22 < top gốc 145,61 nhưng thật 146,8
+ *    = top dấu + K sắc; sửa 4 hàng đứng biên @200, 0 hàng mới xấu).
+ *  - K chung cBase tách theo chữ gốc (6 base cũ; i/I dùng chung — median
+ *    riêng cho i/I không ổn định, split-half không cải thiện): border lib
+ *    @200 24→8, @40 26→22 (full-fit), held-out bad 0/340 cả 4 lần.
+ *  - Mở rộng tập base sang i/I (bảng yMax/anchor họ i sinh bằng script từ
+ *    font; predicate compose giữ nguyên — khớp oracle fallback 278/288
+ *    @200, 276/288 @40; các hàng BVP xếp chồng native (ngã+thanh,
+ *    I+chấm+macron/dia) vẫn xấu như trước, không xấu thêm quá 1 hàng biên):
+ *    i/I bad @200 174→44, @40 107→42 (đo tươi matrix-i); (i, CIRC, TILDE)
+ *    180→177 @200 (thật 177,2).
+ *  Trả factor sao cho round(factor·sizePx + 0,3) = round(topPx + corr)
+ *  (0,3 là bias có sẵn của estimator), hoặc undefined nếu cụm không thuộc
+ *  tập chạy (compose/stack, base ngoài 8 chữ, dấu ngoài 12 dấu trên). */
+function nfdLiberationAscFactor(baseLetter: string, marks: number[], sizePx: number): number | undefined {
+  if (marks.length !== 2) return undefined;
+  // V75 (F4): cụm hình+chấm dưới KHÔNG gộp được (vd. e+breve+dot,
+  // u+mũ+dot) — render fallback Liberation, đỉnh = đỉnh R-space của
+  // G0 = NFC(base+chấm dưới) + dấu hình gắn trên G0 (cùng công thức
+  // V61: max(yMax(G0), anchor(G0)+yMax(hình)) + K theo dấu thắng,
+  // nội suy theo cỡ). Đo tươi probe-v74-task2 (24 hàng xấu V74):
+  // e/o+breve+dot 144/29, E/O/U+breve+dot 177,2, u+mũ+dot 147/30,
+  // u+breve+dot 144/29 — mô hình dự đoán đúng hệt cả 22 hàng (d ≤
+  // 0,2), dùng đúng K dấu V61 có sẵn + yMax/anchor 6 glyph chấm dưới
+  // trích từ font (không hệ số mới). Chỉ hình ∈ {breve, mũ, sừng}
+  // (đã đo đủ 48 hàng task2: 24 xấu + 24 tốt giữ đúng); hình khác
+  // (caron/chấm/vòng/…) → undefined, giữ luật cũ. Chỉ w400 (nhờ
+  // guard weight === 400 ở nơi gọi, như mô hình V61). Cụm gộp được
+  // thành 1 ký tự (NFC 1 ký tự, vd. ệ/ộ/Ợ) là plain nên không tới
+  // đây; chars.length !== 2 → undefined cho chắc.
+  const dotIdx = marks.indexOf(0x0323);
+  if (dotIdx >= 0) {
+    const shapeCp = marks[1 - dotIdx]!;
+    if (shapeCp !== 0x0306 && shapeCp !== 0x0302 && shapeCp !== 0x031b) return undefined;
+    if (baseLetter !== 'a' && baseLetter !== 'A' && baseLetter !== 'e' && baseLetter !== 'E' && baseLetter !== 'o' && baseLetter !== 'O' && baseLetter !== 'u' && baseLetter !== 'U') return undefined;
+    const r = (baseLetter + String.fromCodePoint(0x0323, shapeCp)).normalize('NFC');
+    const chars = [...r];
+    if (chars.length !== 2) return undefined;
+    const g0 = chars[0]!;
+    const y0 = NFD_LIB_YMAX_V61[g0];
+    if (y0 === undefined) return undefined;
+    const rec = NFD_LIB_MARK_V61[shapeCp];
+    if (!rec) return undefined;
+    const anchor = shapeCp === 0x031b ? NFD_LIB_ANCHOR_HORN_V61[g0] : NFD_LIB_ANCHOR2_V61[g0];
+    const yoff = anchor === undefined ? 0 : anchor - rec.anchorY;
+    const best = Math.max(
+      (y0 * sizePx) / 2048 + nfdLibCorrV61(null, sizePx, baseLetter, g0),
+      ((yoff + rec.yMax) * sizePx) / 2048 + nfdLibCorrV61(shapeCp, sizePx),
+    );
+    return (best - 0.3) / sizePx;
+  }
+  if (baseLetter !== 'a' && baseLetter !== 'A' && baseLetter !== 'o' && baseLetter !== 'O' && baseLetter !== 'u' && baseLetter !== 'U' && baseLetter !== 'i' && baseLetter !== 'I') return undefined;
+  const m1 = marks[0]!;
+  const m2 = marks[1]!;
+  const rec1 = NFD_LIB_MARK_V61[m1];
+  const rec2 = NFD_LIB_MARK_V61[m2];
+  if (!rec1 || !rec2) return undefined; // dấu ngoài 12 dấu trên (vd. dấu dưới) → giữ luật cũ
+  if (nfdLiberationIsCompose(baseLetter, m1, m2)) return undefined;
+  const r = (baseLetter + String.fromCodePoint(m1, m2)).normalize('NFC');
+  const chars = [...r];
+  const g0 = chars[0]!;
+  const y0 = NFD_LIB_YMAX_V61[g0];
+  if (y0 === undefined) return undefined;
+  // V62: ứng viên thắng = đỉnh đã hiệu chỉnh (topPx + K ứng viên); lấy max.
+  // V63: K của ứng viên ký tự gốc lấy theo glyph G0 (bảng NFD_LIB_K_G0_V63).
+  let best = (y0 * sizePx) / 2048 + nfdLibCorrV61(null, sizePx, baseLetter, g0);
+  if (chars.length >= 2) {
+    const mc = chars[1]!.codePointAt(0) ?? 0;
+    const rec = NFD_LIB_MARK_V61[mc];
+    if (rec) {
+      const anchor = mc === 0x031b ? NFD_LIB_ANCHOR_HORN_V61[g0] : NFD_LIB_ANCHOR2_V61[g0];
+      const yoff = anchor === undefined ? 0 : anchor - rec.anchorY;
+      const t = ((yoff + rec.yMax) * sizePx) / 2048 + nfdLibCorrV61(mc, sizePx);
+      if (t > best) best = t;
+    }
+  }
+  if (chars.length >= 3) {
+    const mc = chars[2]!.codePointAt(0) ?? 0;
+    const rec = NFD_LIB_MARK_V61[mc];
+    if (rec) {
+      const t = (rec.yMax * sizePx) / 2048 + nfdLibCorrV61(mc, sizePx);
+      if (t > best) best = t;
+    }
+  }
+  return (best - 0.3) / sizePx;
+}
+/** V63 (F4): mô hình BVP-native cho cụm i/I xếp chồng native — base
+ *  trơn i/I + đúng 2 dấu trên, khi trình duyệt render cụm bằng Be
+ *  Vietnam Pro (không fallback sang Liberation). Cơ chế (đo thật +
+ *  đối chiếu font, xem f4-verdict.md §1):
+ *  - Blink chuẩn hoá NFD→NFC: R = NFC(i/I+m1)+m2. Cụm render bằng BVP
+ *    khi và chỉ khi face BVP chọn cho G0 (theo unicode-range trong
+ *    src/index.css) cũng phủ được m2: face vietnamese (G0 ∈ {ĩ, Ĩ, ỉ, Ỉ})
+ *    phủ cả 6 dấu GPOS (U+0300-0301, U+0303-0304, U+0308-0309); face
+ *    latin/latin-ext (G0 còn lại) chỉ phủ U+0304/U+0308. M2 ngoài 6 dấu
+ *    GPOS (breve/caron/dot/ring/horn/circ) không face nào phủ → Liberation.
+ *  - R phải đúng 2 ký tự (base+m1 compose được); G0 phải có glyph BVP
+ *    (tra bảng anchor — ĭ/ǐ/Ḯ/ḯ vắng mặt → Liberation).
+ *  - Đỉnh = max(yMax(G0), anchor0(G0) + (yMax(m2) − anchorY(m2))) theo
+ *    GPOS MarkBasePos của BVP (upm 1000) + K_BVP theo dấu thắng (bảng
+ *    V63; K chung cBase khi glyph thắng là ký tự gốc — base i/I dùng
+ *    chung V61 [1,2, 0,73] như mô hình Liberation).
+ *  Trả factor cùng quy ước (best − 0,3)/sizePx, hoặc undefined nếu cụm
+ *  không thuộc tập native (giữ luật cũ: Liberation/stack/fallback). */
+/** V63 (F4): ký tự gốc G0 = NFC(base + dấu thứ nhất) khi cụm 2 dấu
+ *  trên render BVP — tách từ nfdBvpNativeAscFactor để dùng chung cho
+ *  ascent V63 và rộng cặp V66 (cùng điều kiện defined-ness: m2 ∈ 6 dấu
+ *  GPOS; G0 1 ký tự có glyph BVP; face vietnamese {ĩ,ỉ} phủ cả 6 dấu,
+ *  face còn lại chỉ {macron, dia}). Trả undefined khi cụm render
+ *  Liberation. G0 = NFC(base+m1) — CHỈ dấu thứ nhất gộp với base.
+ *  KHÔNG dùng NFC(base+m1+m2): NFC sắp xếp lại dấu theo canonical
+ *  class (sừng 0x031b class 232 đứng sau các dấu class 230) nên với
+ *  m1=sừng, NFC cả cụm gộp base với m2 thay vì m1 (vd. i+sừng+móc →
+ *  ỉ+sừng), G0 lấy nhầm thành ỉ và mô hình áp sai (V63 lỗi lần 1:
+ *  i+sừng+móc @200 est 225 thay vì 152 thật — xem f4-verdict.md §6). */
+function nfdBvpNativeG0(baseLetter: string, marks: number[]): string | undefined {
+  if (marks.length !== 2) return undefined;
+  if (baseLetter !== 'i' && baseLetter !== 'I') return undefined;
+  const m1 = marks[0]!;
+  const m2 = marks[1]!;
+  const rec2 = NFD_BVP_MARK_V63[m2];
+  if (!rec2) return undefined; // dấu thứ hai ngoài 6 dấu GPOS → Liberation
+  const g0s = (baseLetter + String.fromCodePoint(m1)).normalize('NFC');
+  const g0chars = [...g0s];
+  if (g0chars.length !== 1) return undefined; // base+m1 không compose → Liberation
+  const g0 = g0chars[0]!;
+  const anchor = NFD_BVP_ANCHOR_V63[g0];
+  const y0 = NFD_BVP_YMAX_V63[g0];
+  if (anchor === undefined || y0 === undefined) return undefined; // G0 không có glyph BVP → Liberation
+  // Face của G0 phủ được m2 khi: m2 ∈ {macron, dia} (cả 3 face đều phủ
+  // U+0304/U+0308), hoặc G0 thuộc face vietnamese (ĩ/Ĩ/ỉ/Ỉ — tức m1 là
+  // móc/ngã) thì phủ cả 6 dấu GPOS.
+  const vnFace = g0 === 'ĩ' || g0 === 'Ĩ' || g0 === 'ỉ' || g0 === 'Ỉ';
+  if (!vnFace && m2 !== 0x0304 && m2 !== 0x0308) return undefined;
+  return g0;
+}
+/** V66 (F4): rộng cặp 2 dấu trên base i/I — đo bằng fontTools trên
+ *  Liberation Sans Regular (upm 2048): advance 'i'=455 (0,222),
+ *  'I'=569 (0,278), dotlessi 'ı'=569, 'ỉ'='ǐ'=455, các glyph i có dấu
+ *  còn lại đều 569; mọi dấu kết hợp advance 0; GSUB ccmp của
+ *  Liberation KHÔNG có quy tắc nào cho i → cơ chế là Blink chuẩn hoá
+ *  NFD→NFC rồi lấy advance của ký tự đầu NFC (khớp 0/144 với libW
+ *  cặp base i — xem f4-verdict.md §1). BVP-native → rộng glyph G0
+ *  (CHAR_WIDTH_TABLE triplet [w300, w400, w900], vd. 'ỉ'
+ *  [0,256, 0,276, 0,32] khớp quỹ đạo đo 51,2/55,2/57/58,8/60,4/64
+ *  trong 0,08px). Liberation → 0,222 khi NFC[0] ∈ {'i','ỉ','ǐ'}
+ *  (nhảy bước ở w500/600 như iDotlessWidth vì Liberation Bold
+ *  'i'/'ỉ'/'ǐ' cũng 569), còn lại 0,278. Base I: 0,278 mọi trường
+ *  hợp. Validation: badW cặp 72 → 0 trên toàn bộ 576 hàng
+ *  (validate-pairs-width-v66.py), split-half theo dấu sạch.
+ *  Chỉ gọi khi marks là đúng 2 dấu trên (không dấu dưới). */
+const NFD_PAIR_MARKS_V66 = new Set([0x0301, 0x0300, 0x0309, 0x0303, 0x0304, 0x0306, 0x030c, 0x0307, 0x0308, 0x030a, 0x031b, 0x0302]);
+function nfdPairWidthII(baseLetter: string, marks: number[], weight: number): number | undefined {
+  if (baseLetter !== 'i' && baseLetter !== 'I') return undefined;
+  if (marks.length !== 2) return undefined;
+  const m1 = marks[0]!;
+  const m2 = marks[1]!;
+  if (!NFD_PAIR_MARKS_V66.has(m1) || !NFD_PAIR_MARKS_V66.has(m2)) return undefined;
+  const g0 = nfdBvpNativeG0(baseLetter, marks);
+  if (g0 !== undefined) return charWidthFactorAt(g0, weight);
+  const nfc0 = (baseLetter + String.fromCodePoint(m1, m2)).normalize('NFC')[0]!;
+  if (baseLetter === 'i' && (nfc0 === 'i' || nfc0 === 'ỉ' || nfc0 === 'ǐ')) {
+    return interpStepPair([0.222, 0.278], weight);
+  }
+  return 0.278;
+}
+function nfdBvpNativeAscFactor(baseLetter: string, marks: number[], sizePx: number): number | undefined {
+  if (marks.length !== 2) return undefined;
+  const m2 = marks[1]!;
+  const rec2 = NFD_BVP_MARK_V63[m2];
+  if (!rec2) return undefined; // dấu thứ hai ngoài 6 dấu GPOS → Liberation
+  const g0 = nfdBvpNativeG0(baseLetter, marks);
+  if (g0 === undefined) return undefined;
+  const anchor = NFD_BVP_ANCHOR_V63[g0]!;
+  const y0 = NFD_BVP_YMAX_V63[g0]!;
+  const t = sizePx <= 40 ? 0 : sizePx >= 200 ? 1 : (sizePx - 40) / 160;
+  const kBase = 1.2 + (0.73 - 1.2) * t;
+  const kMark = rec2.k40 + (rec2.k200 - rec2.k40) * t;
+  const best = Math.max((y0 * sizePx) / 1000 + kBase, ((anchor + (rec2.yMax - rec2.anchorY)) * sizePx) / 1000 + kMark);
+  return (best - 0.3) / sizePx;
+}
+/** V64 (F4): hệ số ascent cho cụm NFD đơn i/I (bảng NFD_SINGLE_II_V64,
+ *  sinh từ font) — nội suy tuyến tính [f40, f200] theo cỡ, kẹp ngoài
+ *  [40, 200]. Trả undefined khi base/dấu không có trong bảng (vòng —
+ *  giữ đường V54; dấu dưới — không phải dấu trên). */
+function nfdSingleIIFactor(baseLetter: string, mark: number, sizePx: number): number | undefined {
+  const rec = NFD_SINGLE_II_V64[baseLetter]?.[mark];
+  if (!rec) return undefined;
+  const t = sizePx <= 40 ? 0 : sizePx >= 200 ? 1 : (sizePx - 40) / 160;
+  return rec[0] + (rec[1] - rec[0]) * t;
+}
+/** V65 (F4): hệ số ascent cho ký tự GỘP SẴN đơn i/I — cùng bảng
+ *  NFD_SINGLE_II_V64, trừ İ (U+0130): NFC 'İ' render BVP latin-ext
+ *  (đỉnh light Idotaccent ceil 193 @200 / 39 @40 — đo tươi
+ *  probe-precomp-v65 + fontTools; est cũ 193/39 đã đúng nên giá trị
+ *  này giữ nguyên), KHÔNG dùng giá trị Liberation của bảng NFD
+ *  (cụm NFD I+chấm render Liberation 174 — xem ghi chú bảng V64).
+ *  Validation: dự báo khớp thật đúng 0,00px trên 19/19 ký tự × 2 cỡ
+ *  (probe-precomp-v65 tươi, baseline: 14 xấu @200 / 3 @40 → 0/0
+ *  theo mô phỏng — xem f4-verdict.md §1). */
+function nfdSingleIIFactorPrecomp(baseLetter: string, mark: number, sizePx: number): number | undefined {
+  if (baseLetter === 'I' && mark === 0x0307) {
+    const t = sizePx <= 40 ? 0 : sizePx >= 200 ? 1 : (sizePx - 40) / 160;
+    return 0.9675 + (0.9635 - 0.9675) * t;
+  }
+  return nfdSingleIIFactor(baseLetter, mark, sizePx);
+}
+/** V66 (F4): hệ số ascent cho cụm NFD đơn a/A/o/O/u/U (bảng
+ *  NFD_SINGLE_6_V66, sinh từ font). Nội suy theo cỡ bằng mô hình
+ *  f(size) = a + b/size qua đúng 2 điểm đo (40, f40), (200, f200),
+ *  kẹp f40 dưới 40px và f200 trên 200px — KHÔNG nội suy tuyến tính
+ *  hệ số như V64 (xem dưới). Trả undefined khi base/dấu không có
+ *  trong bảng.
+ *  Vì sao không tuyến tính: giá trị f40 nhiễm hinting (+~1px ở 40px
+ *  cho các ô thanh, vd. a+sắc thật 33 = 0,825× trong khi đỉnh hình
+ *  học 0,791×); nội suy tuyến tính kéo phần nhiễm đó lên tới cỡ
+ *  80–120px và ước vượt thật 1px trên 7 hàng screen replay (bad
+ *  61→68, trong ngưỡng ≤70 nhưng là xấu đi). Mô hình a+b/size
+ *  (đỉnh hình học + offset pixel hằng số — snap hinting suy theo
+ *  1/size) qua đúng 2 điểm đo, giữ nguyên dự báo ở 40/200
+ *  (0/72 xấu cả hai cỡ) và khớp screen tốt hơn: trên 536 hàng đơn
+ *  a/A/o/O/u/U của screen replay, bad 7→1, exact 370→373,
+ *  mean|d| 0,323→0,306 (baseline luật class: bad 2, exact 372,
+ *  mean 0,310). */
+function nfdSingle6Factor(baseLetter: string, mark: number, sizePx: number, weight: number): number | undefined {
+  // V67: bảng theo weight (NFD_SINGLE_6_BY_WEIGHT_V67); weight ngoài 6
+  // mức đã đo → undefined → luật class cũ (không đổi hành vi).
+  // V67-guard: bảng theo weight chỉ đo ở @40/@200; dưới 40px (trừ
+  // w400 đã đo màn hình ở V66) ngoại suy f40-clamp đội đỉnh thêm ~1px
+  // so với luật class (đo màn hình: 169 hàng xấu đi vs 84 tốt lên
+  // trong 253 hàng <40px ở w≠400) nên giữ luật cũ dưới 40px.
+  if (weight !== 400 && sizePx < 40) return undefined;
+  const table = NFD_SINGLE_6_BY_WEIGHT_V67[weight];
+  if (!table) return undefined;
+  const rec = table[baseLetter]?.[mark];
+  if (!rec) return undefined;
+  return nfdSingle6Interp(rec, sizePx);
+}
+/** Nội suy a+b/size qua (40, f40), (200, f200): a = (200·f200 −
+ *  40·f40)/160, b = 40·(f40 − a). Ngoài [40, 200] kẹp về đầu mút. */
+function nfdSingle6Interp(rec: readonly [number, number], sizePx: number): number {
+  if (sizePx <= 40) return rec[0];
+  if (sizePx >= 200) return rec[1];
+  const a = (200 * rec[1] - 40 * rec[0]) / 160;
+  const b = 40 * (rec[0] - a);
+  return a + b / sizePx;
+}
+/** V66 (F4): hệ số ascent cho ký tự GỘP SẴN đơn a/A/o/O/u/U — cùng
+ *  bảng NFD_SINGLE_6_V66, trừ 8 ô NFD≠NFC (đo tươi probe-singles-
+ *  nfc-v66: chuỗi NFD render Liberation nhưng ký tự gộp sẵn render
+ *  BVP, đỉnh = đỉnh glyph NFC BVP): ă [0,7675, 0,7585], Ă
+ *  [0,9675, 0,9585], ơ [0,6425, 0,6435], Ơ [0,8675, 0,8535], ů
+ *  [0,8675, 0,8585], ư [0,6425, 0,6335], Ů [1,0675, 1,0685], Ư
+ *  [0,8425, 0,8435]. 64 ô còn lại NFD==NFC nên dùng chung bảng. */
+const NFD_SINGLE_6_PRECOMP_V66: Readonly<Record<string, Readonly<Record<number, readonly [number, number]>>>> = {
+  a: { 0x0306: [0.7675, 0.7585] },
+  A: { 0x0306: [0.9675, 0.9585] },
+  o: { 0x031b: [0.6425, 0.6435] },
+  O: { 0x031b: [0.8675, 0.8535] },
+  u: { 0x030a: [0.8675, 0.8585], 0x031b: [0.6425, 0.6335] },
+  U: { 0x030a: [1.0675, 1.0685], 0x031b: [0.8425, 0.8435] },
+};
+/** V67 (F4): bảng precomp 8 ô NFD≠NFC theo weight — 400 trỏ lại bảng
+ *  V66; các weight khác sinh từ font như bảng NFD (đỉnh glyph NFC BVP
+ *  trên face BVP-{w}, xem ghi chú ở NFD_SINGLE_6_BY_WEIGHT_V67). */
+const NFD_SINGLE_6_PRECOMP_BY_WEIGHT_V67: Readonly<Record<number, Readonly<Record<string, Readonly<Record<number, readonly [number, number]>>>>>> = {
+  300: {
+    a: { 0x0306: [0.7675, 0.7535] },
+    A: { 0x0306: [0.9425, 0.9485] },
+    o: { 0x031b: [0.6425, 0.6385] },
+    O: { 0x031b: [0.8425, 0.8485] },
+    u: { 0x030a: [0.8425, 0.8385], 0x031b: [0.6425, 0.6285] },
+    U: { 0x030a: [1.0425, 1.0485], 0x031b: [0.8425, 0.8385] },
+  },
+  400: NFD_SINGLE_6_PRECOMP_V66,
+  500: {
+    a: { 0x0306: [0.7675, 0.7635] },
+    A: { 0x0306: [0.9675, 0.9585] },
+    o: { 0x031b: [0.6425, 0.6435] },
+    O: { 0x031b: [0.8675, 0.8535] },
+    u: { 0x030a: [0.8675, 0.8585], 0x031b: [0.6425, 0.6335] },
+    U: { 0x030a: [1.0675, 1.0685], 0x031b: [0.8425, 0.8435] },
+  },
+  600: {
+    a: { 0x0306: [0.7675, 0.7635] },
+    A: { 0x0306: [0.9675, 0.9635] },
+    o: { 0x031b: [0.6425, 0.6485] },
+    O: { 0x031b: [0.8675, 0.8585] },
+    u: { 0x030a: [0.8675, 0.8585], 0x031b: [0.6425, 0.6385] },
+    U: { 0x030a: [1.0675, 1.0685], 0x031b: [0.8425, 0.8485] },
+  },
+  700: {
+    a: { 0x0306: [0.7675, 0.7685] },
+    A: { 0x0306: [0.9675, 0.9635] },
+    o: { 0x031b: [0.6675, 0.6535] },
+    O: { 0x031b: [0.8675, 0.8635] },
+    u: { 0x030a: [0.8675, 0.8585], 0x031b: [0.6425, 0.6435] },
+    U: { 0x030a: [1.0675, 1.0685], 0x031b: [0.8675, 0.8535] },
+  },
+  900: {
+    a: { 0x0306: [0.7925, 0.7785] },
+    A: { 0x0306: [0.9675, 0.9685] },
+    o: { 0x031b: [0.6675, 0.6585] },
+    O: { 0x031b: [0.8675, 0.8685] },
+    u: { 0x030a: [0.8675, 0.8585], 0x031b: [0.6425, 0.6485] },
+    U: { 0x030a: [1.0675, 1.0685], 0x031b: [0.8675, 0.8585] },
+  },
+};
+function nfdSingle6FactorPrecomp(baseLetter: string, mark: number, sizePx: number, weight: number): number | undefined {
+  // V67-guard: như nfdSingle6Factor (giữ luật cũ dưới 40px ở w≠400).
+  if (weight !== 400 && sizePx < 40) return undefined;
+  const overTable = NFD_SINGLE_6_PRECOMP_BY_WEIGHT_V67[weight];
+  const over = overTable?.[baseLetter]?.[mark];
+  if (over) return nfdSingle6Interp(over, sizePx);
+  return nfdSingle6Factor(baseLetter, mark, sizePx, weight);
+}
+/** V69 (F4): hệ số ascent cho cụm NFD ĐƠN dấu dưới (base trơn + đúng 1
+ *  dấu chấm dưới U+0323 / cedilla U+0327 / ogonek U+0328) và ký tự gộp
+ *  sẵn tương ứng — đo tươi (probe-v69-cedilla-all: dot/ced/ogo ×
+ *  a–z/A–Z × 6 weight × 2 cỡ, preload đúng weight; probe-v69-cedilla-
+ *  supp: Đ/đ/ł/þ + precomp dot-below U+1E00):
+ *  - Cụm đơn dấu dưới KHÔNG compose trong BVP nên render TOÀN CỤM bằng
+ *    Liberation Sans: realAsc == libAsc trên 2019/2208 hàng chính +
+ *    257/432 hàng bổ sung; 0 hàng không khớp cả Liberation lẫn BVP.
+ *  - Ngoại lệ BVP (compose được, giữ luật cũ — real == est BVP):
+ *    chấm dưới trên nguyên âm a/e/i/o/u/y/A/E/I/O/U/Y/Đ/đ (ạ/ẹ/ị/ọ/ụ/
+ *    ỵ/Ạ/Ẹ/Ị/Ọ/Ụ/Ỵ/Đ̣/đ̣) và cedilla trên c/C (ç/Ç).
+ *  - Hệ số = yMax Liberation của base (cùng bộ số floor V68 — hoa
+ *    phẳng 0,69, hoa tròn C/G/O/Q/S 0,70, ascender+i/j 0,725, t 0,65,
+ *    thấp-540 0,54, thấp-530 0,53; Đ hoa phẳng 0,69; đ/ł/þ ascender
+ *    0,725): áp cho 1704/1704 hàng không-miễn (chính) + 120/120 hàng
+ *    không-miễn (bổ sung) đều 0 xấu, max|d| = 1 (chỉ @40 nhóm
+ *    ascender: 0,725×40+0,3 = 29,3 → 29 vs thật 30).
+ *  - Riêng 'g' + cedilla: bước [0,77, 0,785] (compose thành 'ģ',
+ *    comma-above — như ngoại lệ floor V68; thật 154 @200 w≤500 /
+ *    157 w≥600, 32/33 @40).
+ *  - Hệ số phẳng mọi weight (real @200/@40 phẳng) nên KHÔNG cần guard
+ *    cỡ < 40px như bảng V67 (không ngoại suy [f40, f200]).
+ *  - Chỉ áp cho base đã đo (A–Z/a–z/Đ/đ/ł/þ); base khác → undefined
+ *    → luật class cũ (không đoán). */
+function nfdSingleBelowFactor(baseLetter: string, mark: number, weight: number): number | undefined {
+  if (mark !== 0x0323 && mark !== 0x0327 && mark !== 0x0328) return undefined;
+  if (mark === 0x0323 && 'aeiouyAEIOUYĐđ'.includes(baseLetter)) return undefined;
+  if (mark === 0x0327 && (baseLetter === 'c' || baseLetter === 'C')) return undefined;
+  if (baseLetter === 'g' && mark === 0x0327) return interpStepPair([0.77, 0.785], weight);
+  if (baseLetter === 'Đ') return 0.69;
+  if (baseLetter === 'đ' || baseLetter === 'ł' || baseLetter === 'þ') return 0.725;
+  if (baseLetter >= 'A' && baseLetter <= 'Z') return 'CGOQS'.includes(baseLetter) ? 0.70 : 0.69;
+  if ('bdfhkl'.includes(baseLetter) || baseLetter === 'i' || baseLetter === 'j') return 0.725;
+  if (baseLetter === 't') return 0.65;
+  if ('uvwxyz'.includes(baseLetter)) return 0.53;
+  if (baseLetter >= 'a' && baseLetter <= 'z') return 0.54;
+  return undefined;
+}
+/** V70 (F4): hệ số DESCENT cho cụm đơn dấu dưới render Liberation
+ *  (đo tươi probe-v70-cedilla-all/supp, preload đúng weight, 6 weight
+ *  × 40/200 + held-out cỡ giữa 60–160 — xem f4-verdict.md V70 §1).
+ *  Cơ chế như ascent V69: cụm KHÔNG compose trong BVP → toàn cụm
+ *  render Liberation, descent = độ sâu dấu dưới của Liberation theo
+ *  nhóm chữ gốc × dấu (không phải triplet BVP cũ — chấm dưới BVP
+ *  ceil 0,227× cho 46 trong khi Liberation chỉ 30; cedilla BVP 52
+ *  trong khi Liberation 41–45; ogonek BVP 34 trong khi Liberation
+ *  41–42). Trả undefined cho tổ hợp compose BVP (giữ luật cũ) và
+ *  base chưa đo.
+ *  - Chấm dưới: thường [0,15, 0,18]; ascender b/d/h/k/l [0,155,
+ *    0,185]; Q [0,19, 0,195] (đuôi Q thò xuống); descender g/j/p/q/
+ *    y/þ [0,35, 0,38] (dấu nằm dưới descender).
+ *  - Cedilla: {a,i,o,u,A,I,O,U} [0,2273, 0,205]; {d,D} [0,225, 0,225];
+ *    g [0,21, 0,215]; descender {j,p,q,y,þ} [0,22, 0,21]; {k,l,n,r,
+ *    G,K,L,N,R} [0,215, 0,225]; nhóm 44 {b,f,m,v,w,x,z,B,F,J,M,V,W,
+ *    X,Y,Z,Đ,đ,ł} [0,22, 0,205]; còn lại {e,h,s,t,E,H,S,T} [0,215,
+ *    0,21]. Cặp bước [w≤500, w≥600] như interpStepPair (nhảy bước,
+ *    nội suy tuyến tính sai — vd. nhóm 45,46 w500 = 45,46 nhưng w600
+ *    = 41).
+ *  - Ogonek: descender g/j/p/q/y/þ 0,40 phẳng; e bước [0,21, 0,20];
+ *    nguyên âm {a,i,o,u,E,I,O,U} 0,21; còn lại (kể cả A) 0,205.
+ *  Làm tròn ở nơi dùng: Math.round(f × size) — validate 2910 hàng
+ *  (all/supp/mid): 0 xấu, mean|d| = 0,197 (ceil cho 152 xấu, floor
+ *  +0,3 cho 2 xấu ở cỡ giữa g/þ+dot w700). */
+function nfdSingleBelowDescFactor(baseLetter: string, mark: number, weight: number): number | undefined {
+  if (mark !== 0x0323 && mark !== 0x0327 && mark !== 0x0328) return undefined;
+  if (!'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzĐđłþ'.includes(baseLetter)) return undefined;
+  if (mark === 0x0323 && 'aeiouyAEIOUYĐđ'.includes(baseLetter)) return undefined;
+  if (mark === 0x0327 && (baseLetter === 'c' || baseLetter === 'C')) return undefined;
+  if (mark === 0x0323) {
+    if ('gjpqyþ'.includes(baseLetter)) return interpStepPair([0.35, 0.38], weight);
+    if (baseLetter === 'Q') return interpStepPair([0.19, 0.195], weight);
+    if ('bdhkl'.includes(baseLetter)) return interpStepPair([0.155, 0.185], weight);
+    return interpStepPair([0.15, 0.18], weight);
+  }
+  if (mark === 0x0327) {
+    if ('aiouAIOU'.includes(baseLetter)) return interpStepPair([0.2273, 0.205], weight);
+    if (baseLetter === 'd' || baseLetter === 'D') return 0.225;
+    if (baseLetter === 'g') return interpStepPair([0.21, 0.215], weight);
+    if ('jpqyþ'.includes(baseLetter)) return interpStepPair([0.22, 0.21], weight);
+    if ('klnrGKNLR'.includes(baseLetter)) return interpStepPair([0.215, 0.225], weight);
+    if ('bfjmvwxyzBFMJQVWXYZĐđł'.includes(baseLetter)) return interpStepPair([0.22, 0.205], weight);
+    return interpStepPair([0.215, 0.21], weight);
+  }
+  // Ogonek (0x0328): mọi base đều Liberation (kể cả nguyên âm — NFD
+  // a+ogo thật == lib, khác NFC ą render BVP).
+  if ('gjpqyþ'.includes(baseLetter)) return 0.40;
+  if (baseLetter === 'e') return interpStepPair([0.21, 0.20], weight);
+  if ('aiouEIOU'.includes(baseLetter)) return 0.21;
+  return 0.205;
+}
+/** V71 (F4): nội suy tuyến tính từng đoạn trên 6 mốc weight
+ *  [300, 400, 500, 600, 700, 900] — cho bảng descent cụm 2 dấu chấm
+ *  trên nguyên âm (BVP variable font: hệ số đổi mượt theo weight, vd.
+ *  dot+dot trên 'a' 0,448→0,534; KHÔNG dùng interpStepPair ở đây vì
+ *  bước nhảy sẽ sai giữa các mốc). */
+function interpWeight6(vals: readonly [number, number, number, number, number, number], weight: number): number {
+  const knots = [300, 400, 500, 600, 700, 900];
+  if (weight <= 300) return vals[0]!;
+  if (weight >= 900) return vals[5]!;
+  for (let i = 0; i < 5; i++) {
+    if (weight <= knots[i + 1]!) return vals[i]! + ((vals[i + 1]! - vals[i]!) * (weight - knots[i]!)) / (knots[i + 1]! - knots[i]!);
+  }
+  return vals[5]!;
+}
+/** V72 (F4): hệ số descent RIÊNG theo chữ có descender (đo tươi
+ *  plain-mid + desc2/fbfloor @40–200 × 6 weight, probe-v72-mid):
+ *  g giữ [0,21, 0,21, 0,215] (thật 42/43 @200); p/q/y/þ phẳng 0,195
+ *  (thật 39 @200 mọi weight, 8 @40); j nội suy 6 mốc [0,20, 0,19,
+ *  0,195, 0,20, 0,205, 0,215] (thật @200: 40/38/39/40/41/43). Trước
+ *  đây mọi chữ dùng chung [0,21, 0,21, 0,215] nên p/q/y/þ sai +3px,
+ *  j sai ±2px @200. Trả undefined nếu không phải chữ descender. */
+function descenderFactorFor(ch: string, weight: number): number | undefined {
+  if (ch === 'g') return interpWidthTriplet([0.21, 0.21, 0.215], weight);
+  if (ch === 'j') return interpWeight6([0.20, 0.19, 0.195, 0.20, 0.205, 0.215], weight);
+  if ('pqyþ'.includes(ch)) return 0.195;
+  return undefined;
+}
+/** V71 (F4): hệ số DESCENT cho CẶP dấu dưới (m1, m2) xếp chồng theo
+ *  chữ gốc (đo tươi probe-v71-desc2/desc2-supp/desc2-mid + fbfloor/
+ *  fbfloor2/midw, preload đúng weight, 6 weight × 40/200 + held-out
+ *  cỡ giữa 60–160; validator offline scratch/validate-double-desc-
+ *  v71.mjs: 0 xấu trên mọi hàng cụm 2 dấu trừ plain controls).
+ *  Cơ chế: cụm 2 dấu dưới KHÔNG compose trong BVP → render Liberation;
+ *  dấu thứ hai xếp chồng dưới dấu thứ nhất (GPOS Liberation: chỉ
+ *  dotbelowcomb có mkmk L36, cedilla/ogonek không có — dấu thứ hai đi
+ *  fallback positioning; xem f4-verdict.md V71 §1). Thứ tự cặp CÓ
+ *  quan trọng với ced+ogo ≠ ogo+ced, KHÔNG quan trọng với cặp có dot
+ *  (dot+ced ≡ ced+dot, dot+ogo ≡ ogo+dot — đo đủ 6 weight). Trả
+ *  undefined cho cặp chưa đo (giữ luật cũ).
+ *  - dot+dot: nguyên âm/Đ/đ bảng 6-weight mượt [0,448, 0,48, 0,49,
+ *    0,50, 0,514, 0,534]; c/f/x/C/F/G/J/P/X/ł [0,15, 0,18]; Q [0,19,
+ *    0,195]; g/j/p/q/þ [0,3502, 0,3802]; còn lại [0,30135, 0,33135].
+ *  - dot+ced: c/d/e/g/k/l/n/r/s/t + hoa [0,3502, 0,3802]; h/H
+ *    [0,30135, 0,3802]; j/p/q/y/þ [0,22, 0,21]; còn lại [0,22, 0,205].
+ *  - dot+ogo: a/e/i/o/u/A/I/O/U [0,3502, 0,3802]; b/l/r/s/t/v/B/D/S/
+ *    T/V/Y [0,3565, 0,3906] (0,3906 thay vì 0,39065 đo được: knife-
+ *    edge — round(0,39065×160)=63 vs thật 61,91, held-out cỡ giữa
+ *    60–160 phân xử); g/j/p/q/y/þ 0,40045 phẳng; E [0,21, 0,3802];
+ *    còn lại 0,2051 phẳng.
+ *  - ced+ced: a/i/o/u/A/I/O/U [0,2273, 0,205]; d/D 0,225 phẳng; g
+ *    [0,22, 0,215]; k/l/n/r/G/K/L/N/R [0,22, 0,225]; c/e/h/j/p/q/s/
+ *    t/y/C/E/H/S/T/þ [0,22, 0,21]; còn lại [0,22, 0,205].
+ *  - ced+ogo: c/e/g/l/r/s/t + hoa [0,40045] phẳng; d 0,225 phẳng; h/H
+ *    [0,215, 0,21]; k/n/K/N/R [0,215, 0,225]; a/i/o/u/A/I/O/U
+ *    [0,2273, 0,21]; còn lại [0,22, 0,21].
+ *  - ogo+ced: g/j/p/q/y/þ 0,40045 phẳng; e/A [0,22, 0,205]; a/i/o/u/
+ *    E/I/O/U [0,22, 0,21]; còn lại [0,22, 0,2051].
+ *  - ogo+ogo: a/e/g/i/j/o/p/q/u/y/A/E/I/O/U/þ 0,40045 phẳng; còn lại
+ *    0,21 phẳng.
+ *  Làm tròn ở nơi dùng: Math.round(f × size) như V70. */
+function nfdDoubleBelowPairFactor(baseLetter: string, m1: number, m2: number, weight: number): number | undefined {
+  const DOT = 0x0323, CED = 0x0327, OGO = 0x0328;
+  if (m1 === DOT && m2 === DOT) {
+    if ('aeiouyAEIOUYĐđ'.includes(baseLetter)) return interpWeight6([0.448, 0.48, 0.49, 0.50, 0.514, 0.534], weight);
+    if ('cfxCFGJPXł'.includes(baseLetter)) return interpStepPair([0.15, 0.18], weight);
+    if (baseLetter === 'Q') return interpStepPair([0.19, 0.195], weight);
+    if ('gjpqþ'.includes(baseLetter)) return interpStepPair([0.3502, 0.3802], weight);
+    return interpStepPair([0.30135, 0.33135], weight);
+  }
+  if ((m1 === DOT && m2 === CED) || (m1 === CED && m2 === DOT)) {
+    if ('cdegklnrstCDEGKLNRST'.includes(baseLetter)) return interpStepPair([0.3502, 0.3802], weight);
+    if (baseLetter === 'h' || baseLetter === 'H') return interpStepPair([0.30135, 0.3802], weight);
+    if ('jpqyþ'.includes(baseLetter)) return interpStepPair([0.22, 0.21], weight);
+    return interpStepPair([0.22, 0.205], weight);
+  }
+  if ((m1 === DOT && m2 === OGO) || (m1 === OGO && m2 === DOT)) {
+    if ('aeiouAIOU'.includes(baseLetter)) return interpStepPair([0.3502, 0.3802], weight);
+    if ('blrstvBDSTVY'.includes(baseLetter)) return interpStepPair([0.3565, 0.3906], weight);
+    if ('gjpqyþ'.includes(baseLetter)) return 0.40045;
+    if (baseLetter === 'E') return interpStepPair([0.21, 0.3802], weight);
+    return 0.2051;
+  }
+  if (m1 === CED && m2 === CED) {
+    if ('aiouAIOU'.includes(baseLetter)) return interpStepPair([0.2273, 0.205], weight);
+    if (baseLetter === 'd' || baseLetter === 'D') return 0.225;
+    if (baseLetter === 'g') return interpStepPair([0.22, 0.215], weight);
+    if ('klnrGKLNR'.includes(baseLetter)) return interpStepPair([0.22, 0.225], weight);
+    if ('cehjpqstyCEHSTþ'.includes(baseLetter)) return interpStepPair([0.22, 0.21], weight);
+    return interpStepPair([0.22, 0.205], weight);
+  }
+  if (m1 === CED && m2 === OGO) {
+    if ('ceglrstCDEGLST'.includes(baseLetter)) return 0.40045;
+    if (baseLetter === 'd') return 0.225;
+    if (baseLetter === 'h' || baseLetter === 'H') return interpStepPair([0.215, 0.21], weight);
+    if ('knKNR'.includes(baseLetter)) return interpStepPair([0.215, 0.225], weight);
+    if ('aiouAIOU'.includes(baseLetter)) return interpStepPair([0.2273, 0.21], weight);
+    return interpStepPair([0.22, 0.21], weight);
+  }
+  if (m1 === OGO && m2 === CED) {
+    if ('gjpqyþ'.includes(baseLetter)) return 0.40045;
+    if (baseLetter === 'e' || baseLetter === 'A') return interpStepPair([0.22, 0.205], weight);
+    if ('aiouEIOU'.includes(baseLetter)) return interpStepPair([0.22, 0.21], weight);
+    return interpStepPair([0.22, 0.2051], weight);
+  }
+  if (m1 === OGO && m2 === OGO) {
+    if ('aegijopquyAEIOUþ'.includes(baseLetter)) return 0.40045;
+    return 0.21;
+  }
+  return undefined;
+}
+/** V71 (F4): hệ số DESCENT cho cụm 2+ dấu dưới (full mark list =
+ *  dấu trong base gộp sẵn + dấu thừa, theo thứ tự chuỗi). Quy tắc
+ *  "2 dấu cuối": descent = F(chữ gốc NFD, 2 dấu dưới CUỐI của full
+ *  list) — kiểm chứng trên mọi hàng pre/preco/latext (vd. ạ+ced =
+ *  a+dot+ced 70,04; ç+dot = c+dot+ced 70,04; ą+dot = a+dot+ogo 70,04).
+ *  Ngoại lệ đo tươi (xem f4-verdict.md V71 §1, V72 §3):
+ *  - Toàn dấu chấm: nguyên âm/Đ/đ 2 dấu → bảng mượt SMOOTH2, 3 dấu
+ *    → bảng mượt SMOOTH3 [0,681, 0,73, 0,745, 0,76, 0,778, 0,808],
+ *    ≥4 dấu → SMOOTH3 + (n−3)×STEP [0,233, 0,25, 0,255, 0,26, 0,264,
+ *    0,274] (tuyến tính theo số chấm, đo tươi probe-v72-task3 /
+ *    task3pre: 4 chấm @200 = 182,8–216,4; 5 chấm = 229,4–271,2);
+ *    base khác → F(dot,dot) theo nhóm (b+dot+dot+dot = 60,27 —
+ *    Liberation chỉ xếp 2 tầng).
+ *  - Tập phân biệt {dot,ced,ogo} (≥3 dấu, mọi thứ tự/số lượng) →
+ *    cặp (ced,ogo) theo THỨ TỰ XUẤT HIỆN (dot bị bỏ qua); base
+ *    aiouAIOU → F(ogo,ced) bất kể thứ tự; base blrstv + ogo trước
+ *    ced → F(dot,ogo) = [0,3565, 0,3906] (đo tươi probe-v72-task3:
+ *    29 base × 2 thứ tự @40/200; thay nhánh CEO V71 chỉ 3 dấu).
+ *  - 3 dấu [dot,ogo,X] trên base blrstv (b/l/r/s/t/v/B/D/S/T/V/Y) →
+ *    F(dot,ogo) = [0,3565, 0,3906] (71,3/78,13; đo Y + b/D/t/l/s/v,
+ *    cả [dot,ogo,ogo] và [dot,ogo,ced]; các nhóm khác giữ last-two:
+ *    a=80,09, E=80,09/44→42, middle=42/44→41,02).
+ *  - V73 (F4): cụm ≥3 dấu CÓ LẶP (ced/ogo lặp) → quy tắc cặp hiệu
+ *    dụng theo N = dấu không-dot (xem nhánh V73 trong thân hàm);
+ *    đặt trước nhánh distinct-3 V72, chỉ giữ V72 khi ced==1 &&
+ *    ogo==1 (đo tươi probe-v73-task2/task2supp, badDesc 3.615 → 0).
+ *  Trả undefined nếu <2 dấu, có dấu không phải dot/ced/ogo, hoặc
+ *  base chưa đo — giữ luật cũ. */
+function nfdDoubleBelowDescFactor(baseLetter: string, marks: number[], weight: number): number | undefined {
+  if (marks.length < 2) return undefined;
+  const DOT = 0x0323, CED = 0x0327, OGO = 0x0328;
+  for (const m of marks) if (m !== DOT && m !== CED && m !== OGO) return undefined;
+  if (!'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzĐđłþ'.includes(baseLetter)) return undefined;
+  if (marks.every((m) => m === DOT)) {
+    if ('aeiouyAEIOUYĐđ'.includes(baseLetter)) {
+      if (marks.length === 2) return interpWeight6([0.448, 0.48, 0.49, 0.50, 0.514, 0.534], weight);
+      const smooth3 = interpWeight6([0.681, 0.73, 0.745, 0.76, 0.778, 0.808], weight);
+      if (marks.length === 3) return smooth3;
+      return smooth3 + (marks.length - 3) * interpWeight6([0.233, 0.25, 0.255, 0.26, 0.264, 0.274], weight);
+    }
+    return nfdDoubleBelowPairFactor(baseLetter, DOT, DOT, weight);
+  }
+  // V73 (F4): cụm ≥3 dấu dưới CÓ LẶP (đo tươi probe-v73-task2 /
+  // task2supp: 21 bộ ba lặp + 13 combo 4 dấu, 35 base, @40/200 × 6
+  // weight = 14.280 hàng; prototype offline badDesc 3.615 → 0,
+  // good→bad = 0; exactLoss 291 hàng exact→d=1, vẫn trong dung sai).
+  // Đặt TRƯỚC nhánh distinct-3 V72: với cụm lặp, quy tắc này thắng
+  // (vd. [ced,ced,ogo,dot] trên base thường → F(ced,ced), không phải
+  // F(ced,ogo) của V72); chỉ giữ V72 khi ced==1 && ogo==1.
+  // N = các dấu khác dot theo thứ tự. |N|==1 → (N[0], DOT). |N|>=2:
+  // base aiouAIOU: đủ 3 loại dấu → (OGO,CED), trừ N bắt đầu (OGO,OGO)
+  // → (OGO,OGO); <3 loại → 2 dấu không-dot đầu tiên. Base ngoài
+  // aiou: N[0]==CED → (N[0],N[1]); N[0]==OGO và ogo==1 → (OGO,N[1]);
+  // N[0]==OGO và ogo>=2 → N[1]==OGO và base ∈ tập tall → (OGO,OGO);
+  // base blrstv → dot?(DOT,OGO):ced?(OGO,CED):(OGO,OGO); base khác
+  // → ced?(OGO,CED):(OGO,OGO).
+  {
+    const distinct = new Set(marks);
+    const cedCount = marks.filter((m) => m === CED).length;
+    const ogoCount = marks.filter((m) => m === OGO).length;
+    if (marks.length >= 3 && distinct.size < marks.length
+      && !(distinct.size === 3 && cedCount === 1 && ogoCount === 1)) {
+      const N = marks.filter((m) => m !== DOT);
+      if (N.length === 1) return nfdDoubleBelowPairFactor(baseLetter, N[0]!, DOT, weight);
+      if (N.length >= 2) {
+        const n1 = N[0]!;
+        const dotCount = marks.filter((m) => m === DOT).length;
+        let p: [number, number] | undefined;
+        if ('aiouAIOU'.includes(baseLetter)) {
+          if (distinct.size === 3) p = (n1 === OGO && N[1] === OGO) ? [OGO, OGO] : [OGO, CED];
+          else p = [N[0]!, N[1]!];
+        } else if (n1 === CED) {
+          p = [n1, N[1]!];
+        } else if (ogoCount === 1) {
+          p = [OGO, N[1]!];
+        } else if (N[1] === OGO && 'aegijopquyAEIOUþ'.includes(baseLetter)) {
+          p = [OGO, OGO];
+        } else if ('blrstvBDSTVY'.includes(baseLetter)) {
+          if (dotCount > 0) p = [DOT, OGO];
+          else if (cedCount > 0) p = [OGO, CED];
+          else p = [OGO, OGO];
+        } else if (cedCount > 0) {
+          p = [OGO, CED];
+        } else {
+          p = [OGO, OGO];
+        }
+        if (p) return nfdDoubleBelowPairFactor(baseLetter, p[0], p[1], weight);
+      }
+    }
+  }
+  // V72 (F4): tập phân biệt {dot,ced,ogo} (≥3 dấu, mọi thứ tự/số
+  // lượng — đo tươi probe-v72-task3, 29 base × 2 thứ tự @40/200):
+  // cặp hiệu dụng = (ced,ogo) theo THỨ TỰ XUẤT HIỆN (dot bị bỏ qua);
+  // base aiouAIOU → F(ogo,ced) bất kể thứ tự; base blrstv + ogo
+  // trước ced → F(dot,ogo); còn lại → F(ced,ogo) / F(ogo,ced) theo
+  // thứ tự. Thay nhánh CEO V71 (chỉ 3 dấu, chỉ aiouAIOU).
+  {
+    const distinct = new Set(marks);
+    if (marks.length >= 3 && distinct.size === 3 && distinct.has(DOT) && distinct.has(CED) && distinct.has(OGO)) {
+      if ('aiouAIOU'.includes(baseLetter)) return nfdDoubleBelowPairFactor(baseLetter, OGO, CED, weight);
+      const cedIdx = marks.indexOf(CED);
+      const ogoIdx = marks.indexOf(OGO);
+      if (ogoIdx < cedIdx && 'blrstvBDSTVY'.includes(baseLetter)) return interpStepPair([0.3565, 0.3906], weight);
+      return nfdDoubleBelowPairFactor(baseLetter, cedIdx < ogoIdx ? CED : OGO, cedIdx < ogoIdx ? OGO : CED, weight);
+    }
+  }
+  if (marks.length === 3 && marks[0] === DOT && marks[1] === OGO && 'blrstvBDSTVY'.includes(baseLetter)) {
+    return interpStepPair([0.3565, 0.3906], weight);
+  }
+  const m1 = marks[marks.length - 2]!;
+  const m2 = marks[marks.length - 1]!;
+  return nfdDoubleBelowPairFactor(baseLetter, m1, m2, weight);
+}
+/** V69 (F4): hệ số ascent cho ký tự GỘP SẴN dấu dưới render Liberation
+ *  (đo tươi như trên, 12/12 hàng real==lib mỗi ký tự). Chỉ các ký tự
+ *  đã đo và đang sai (>1px): 'ņ'/'ǫ'/'ȩ'/'ṃ'/'ṇ'/'ṛ'/'ṣ' ascent đã
+ *  đúng sẵn (0,54×) nên KHÔNG có ở đây (rộng của chúng vẫn sửa qua
+ *  CHAR_WIDTH_STEP_V53); ký tự gộp sẵn dấu dưới khác (ç/Ç/ą/ę/į/ş/ţ/
+ *  Ų…) render BVP nên giữ luật cũ. Giá trị số = bước/phẳng như
+ *  nfdSingleBelowFactor theo chữ gốc (ģ bước [0,77, 0,785]). */
+const SINGLE_BELOW_PRECOMP_ASC_V69: Readonly<Record<string, number | readonly [number, number]>> = {
+  'ģ': [0.77, 0.785], 'Ģ': 0.70,
+  'ķ': 0.725, 'Ķ': 0.69, 'ļ': 0.725, 'Ļ': 0.69, 'Ņ': 0.69,
+  'Ǫ': 0.70, 'Ȩ': 0.69, 'Ḑ': 0.69, 'ḑ': 0.725, 'ų': 0.53,
+  'Ḅ': 0.69, 'ḅ': 0.725, 'Ḍ': 0.69, 'ḍ': 0.725,
+  'Ḥ': 0.69, 'ḥ': 0.725, 'Ḳ': 0.69, 'ḳ': 0.725,
+  'Ḷ': 0.69, 'ḷ': 0.725, 'Ṃ': 0.69, 'Ṇ': 0.69, 'Ṛ': 0.69,
+  'Ṣ': 0.70, 'Ṭ': 0.69, 'ṭ': 0.65, 'Ẉ': 0.69, 'ẉ': 0.53, 'Ẓ': 0.69, 'ẓ': 0.53,
+  // V72 (F4): + 'ụ' 0,53 (đo tươi desc2: thật 106 @200, ước cũ 0,54
+  // → 108; như 'ų' 0,53).
+  'ụ': 0.53,
+};
+/** V69 (F4): rộng Liberation cho base KHÔNG có trong
+ *  NFD_FALLBACK_WIDTH_V52 nhưng cụm dấu dưới đơn vẫn render Liberation
+ *  (đo tươi như trên, max|dW| ≤ 0,03): 'ł' 0,222/0,278, 'þ' 0,556/0,611
+ *  (advance Liberation của chữ gốc). Chỉ dùng cho cụm 1 dấu dưới
+ *  (xem classifyNfdCluster) — không gộp vào bảng V52 để khỏi đổi hành
+ *  vi cụm 2 dấu trên base này (chưa đo). */
+const SINGLE_BELOW_EXTRA_WIDTH_V69: Readonly<Record<string, readonly [number, number]>> = {
+  'ł': [0.222, 0.278], 'þ': [0.556, 0.611],
+};
+/** V70 (F4): ký tự GỘP SẴN dấu dưới render Liberation (descent) — tập
+ *  38 ký tự = tập 39 ký tự V69 trừ 'ų' (ų render BVP, descent 34 đã
+ *  đúng). Descent tra qua nfdSingleBelowDescFactor theo chữ gốc NFD
+ *  (đo tươi: cedilla-precomp 42–45, dot-precomp 30–31, ǫ/Ǫ 42 @200
+ *  w400 — khớp hệ số NFD cùng chữ gốc; BVP ç/ş/ţ/ą/ę/į/ų KHÔNG có
+ *  ở đây, giữ luật cũ). 0 ký tự trong tập nằm trong
+ *  DESC_PRECOMPOSED_MULTI_V55 / HEAVY (kiểm tra trước khi áp). */
+const SINGLE_BELOW_PRECOMP_DESC_V70: ReadonlySet<string> = new Set([
+  'ģ', 'Ģ', 'ķ', 'Ķ', 'ļ', 'Ļ', 'ņ', 'Ņ', 'Ǫ', 'ǫ', 'Ȩ', 'ȩ',
+  'Ḑ', 'ḑ', 'Ḅ', 'ḅ', 'Ḍ', 'ḍ', 'Ḥ', 'ḥ', 'Ḳ', 'ḳ', 'Ḷ', 'ḷ',
+  'Ṃ', 'ṃ', 'Ṇ', 'ṇ', 'Ṛ', 'ṛ', 'Ṣ', 'ṣ', 'Ṭ', 'ṭ', 'Ẉ', 'ẉ',
+  'Ẓ', 'ẓ',
+]);
+/** Hệ số ascent theo mô hình xếp chồng V59 cho cụm base trơn + đúng 2 dấu
+ *  trên (marks theo thứ tự chuỗi). Trả undefined nếu cụm không thuộc tập
+ *  áp (giữ luật fallback cũ). Chỉ gọi khi base là chữ trơn (NFD của
+ *  ký tự gốc dài 1) — base gộp sẵn + dấu thừa đi đường khác.
+ *  V60 mở rộng (xem work/v60/f4/f4-verdict.md §2):
+ *  - E1: ngã + thanh chỉ trên base u/U (chỉ 2 base này compose).
+ *  - E2/E3/E4: m1 ∈ {sừng, vòng, breve} + m2 ∈ {dia, macron} trên các
+ *    base trong NFD_STACK_REF_V60 — đỉnh cụm = T + h(m2).
+ *  - E5: sừng làm dấu thứ hai trên base o/O/u/U — sừng gắn bên, không
+ *    đội đỉnh lên trên dấu thứ nhất: đỉnh cụm = đỉnh 1 dấu S1.
+ *  KHÔNG mở: breve+thanh (h lệch ±2px trên a/A, phá 4 ô đang đúng);
+ *  sừng+thanh đường plain (shapeDouble đã ghim F4-119/sweep 34).
+ *  V76 (F4): mở rộng sang 26 base ngoài matrix (xem ghi chú V76 trên
+ *  NFD_STACK_SINGLE_V59 / NFD_STACK_D_V59 / NFD_STACK_REF_V60):
+ *  S1 đo tươi cho 95 cặp (base, m1) trong tập R1/R2; d/h V59 khái quát
+ *  theo base (d stdev ≤ 0,5px; h(macron) = −7, h(thanh) = +12/+12/+18/
+ *  +4 đúng hệt); caron đi đường T-ref V60 (d không hằng), caron trên
+ *  d/t không xếp chồng (đỉnh = S1), huyền W/w/y tra d riêng 41,8,
+ *  thanh chỉ mở cho cặp R2 đã đo (bảng NFD_STACK_TONE_V76). Mô phỏng
+ *  trên số tươi task1: bad NFD 388 → 0, g2b = 0 (cả @200 lẫn @40). */
+function nfdStackAscFactor(baseLetter: string, marks: number[]): number | undefined {
+  if (marks.length !== 2) return undefined;
+  const m1 = marks[0]!;
+  const m2 = marks[1]!;
+  // V60-E5: sừng làm dấu thứ hai trên base o/O/u/U (24 ô compose) —
+  // đỉnh cụm = đỉnh 1 dấu S1; ngoại lệ O+macron/dia+sừng thật = S1−2px
+  // (V61: đã sửa — trừ 0,01×; o/u/U đúng S1). Mũ làm m1 không áp (CIRC+HORN
+  // toàn fallback).
+  if (m2 === 0x031b && (baseLetter === 'o' || baseLetter === 'O' || baseLetter === 'u' || baseLetter === 'U')) {
+    const s1e5 = NFD_STACK_SINGLE_V59[baseLetter]?.[m1];
+    if (s1e5 !== undefined && m1 !== 0x0302) {
+      // V61: O+macron/dia+sừng thật = S1−2px @200 (O+macron+sừng 182
+      // vs S1 184; O+dia+sừng 189 vs S1 191; o/u/U đúng S1) — trừ 0,01×
+      // (≈2px @200, 0,4px @40; @40 vẫn trong ±1px: 37/36,8 và 38/38,4).
+      if (baseLetter === 'O' && (m1 === 0x0304 || m1 === 0x0308)) return s1e5 - 0.01;
+      return s1e5;
+    }
+    return undefined;
+  }
+  const h = NFD_STACK_H_V59[m2];
+  if (h === undefined) return undefined;
+  // V60-E2/E3/E4: mốc T + h(m2) cho m1 ∈ {sừng, vòng, breve}.
+  if (m2 === 0x0308 || m2 === 0x0304) {
+    const ref = NFD_STACK_REF_V60[m1]?.[baseLetter];
+    if (ref !== undefined) return (ref + h - 0.3) / 200;
+  }
+  const s1 = NFD_STACK_SINGLE_V59[baseLetter]?.[m1];
+  if (s1 === undefined) return undefined;
+  // V76: caron trên d/t KHÔNG xếp chồng (đo tươi probe-v74-task1:
+  // pairDIA = pairMACRON = S1 đúng hệt: ď 152, ť 164 — dấu thứ hai
+  // không đội đỉnh lên; h(macron) = 0 ở đây, không phải −7) nên đỉnh
+  // cụm = S1. Chỉ 2 base này; caron trên base khác đi đường T-ref V60.
+  if (m1 === 0x030c && (baseLetter === 'd' || baseLetter === 't') && (m2 === 0x0308 || m2 === 0x0304)) return s1;
+  const m2IsTone = NFD_TONE.has(m2);
+  // m2 là dia/macron (xếp chồng trên mọi m1 trong tập), hoặc m2 là thanh
+  // và m1 là móc (móc + thanh xếp chồng ở mọi base) — V60-E1 thêm ngã +
+  // thanh chỉ trên base u/U. V76 thêm thanh trên base mới theo bảng
+  // NFD_STACK_TONE_V76 (chỉ cặp R2 đã đo tươi khớp h V59).
+  if (!(m2 === 0x0308 || m2 === 0x0304 || (m1 === 0x0309 && m2IsTone) || (m1 === 0x0303 && (baseLetter === 'u' || baseLetter === 'U') && m2IsTone) || (m2IsTone && (NFD_STACK_TONE_V76[baseLetter] ?? []).includes(m1)))) return undefined;
+  // V76: d theo từng base cho ngoại lệ đã đo (huyền W/w/y 41,8),
+  // rồi mới tới d theo dấu (mũ tra theo base, còn lại tra bảng V59).
+  const d = NFD_STACK_D_BY_BASE_V76[m1]?.[baseLetter] ?? (m1 === 0x0302 ? NFD_STACK_D_CIRC_V59[baseLetter] : NFD_STACK_D_V59[m1]);
+  if (d === undefined) return undefined;
+  return s1 + (d + h - 0.3) / 200;
+}
+/** V73 (F4): rộng cặp 2 dấu TRÊN cho cụm NFD base trơn — trình duyệt
+ *  compose (base+m1) thay vì fallback Liberation trong các trường hợp
+ *  sau (đo tươi matrix NFD 864 ô @40/200 w400; prototype offline
+ *  badW 188→0 @200, 156→0 @40, good→bad = 0):
+ *  - R1: m2 ∈ {macron, dia} → rộng = rộng NFC(base+m1) nếu glyph gộp
+ *    đó có trong BVP (bảng sinh từ cmap 3 subset woff2 bằng fontTools
+ *    — vd. 'ă' có, 'ŏ'/'ŭ' không; 'ȧ'/'ǎ' không).
+ *  - R2: m2 là tone → rộng = rộng NFC(base+m1) chỉ khi glyph gộp đó
+ *    có trong subset vietnamese và KHÔNG trong subset latin (vd. 'ả'
+ *    chỉ vietnamese → compose; 'á' có trong latin → không; 'ũ' có
+ *    trong vietnamese + latin-ext → compose; 'ã' latin → không).
+ *  - R3: m2 là sừng (base o/O/u/U): m1 ∈ {macron, dia} → rộng 'ơ'/
+ *    'ư'; m1 là hình khác → rộng cụm NFD base+sừng đơn
+ *    (NFD_HORN_SINGLE_WIDTH_V53); m1 là tone → giữ fallback.
+ *  - R4: m1 là sừng, m2 là hình (trừ macron/dia → R1 lo) → rộng cụm
+ *    NFD base+sừng đơn (base o/O/u/U).
+ *  Chỉ áp cho 6 base đã đo trong matrix (a/A/o/O/u/U); base khác giữ
+ *  fallback (chưa đo). Chỉ ghi đè rộng — kind vẫn 'fallback' để
+ *  ascent/descent cụm không đổi (đang đúng, badAsc/badDesc = 0). */
+const NFD_PAIR_ABOVE_COMPOSE_V73: Readonly<Record<string, readonly number[]>> = {
+  // R1: m1 mà NFC(base+m1) có glyph trong BVP (bất kỳ subset).
+  a: [0x0301, 0x0300, 0x0309, 0x0303, 0x0304, 0x0308, 0x0306, 0x030a, 0x0302],
+  A: [0x0301, 0x0300, 0x0309, 0x0303, 0x0304, 0x0308, 0x0306, 0x030a, 0x0302],
+  o: [0x0301, 0x0300, 0x0309, 0x0303, 0x0304, 0x0308, 0x0302, 0x031b],
+  O: [0x0301, 0x0300, 0x0309, 0x0303, 0x0304, 0x0308, 0x0302, 0x031b],
+  u: [0x0301, 0x0300, 0x0309, 0x0303, 0x0304, 0x0308, 0x030a, 0x0302, 0x031b],
+  U: [0x0301, 0x0300, 0x0309, 0x0303, 0x0304, 0x0308, 0x030a, 0x0302, 0x031b],
+  // V74 (F4): mở rộng R1 cho 21 base đo tươi (probe-v74-task1, 410 ô
+  // NFD @200/@40 w400: badW 162/156 → 0 sau khi áp + sửa triplet P1 —
+  // chỉ áp nhóm nào đo tươi khớp, g2b = 0; xem analyze-v74-task1c).
+  // Nhóm SKIP có lý do (không thêm): A|ACUTE|R2, o|HORN|R2, u|HORN|R2
+  // (áp sẽ phá ô good — dự đoán cmap SAI ở đó); G/I/Y/Z và 6 base
+  // matrix đã đúng sẵn nên không cần thêm.
+  C: [0x0301, 0x030c, 0x0307],
+  D: [0x030c],
+  E: [0x0301, 0x030c, 0x0302, 0x0308, 0x0307, 0x0300, 0x0309, 0x0304, 0x0303],
+  L: [0x0301, 0x030c],
+  N: [0x0301, 0x030c, 0x0303],
+  R: [0x0301, 0x030c],
+  S: [0x0301, 0x030c],
+  T: [0x030c],
+  W: [0x0301, 0x0302, 0x0308, 0x0300],
+  Z: [0x0301, 0x030c, 0x0307],
+  c: [0x0301, 0x030c, 0x0307],
+  d: [0x030c],
+  e: [0x0301, 0x030c, 0x0302, 0x0308, 0x0307, 0x0300, 0x0309, 0x0304, 0x0303],
+  g: [0x0306, 0x030c, 0x0307, 0x0304],
+  l: [0x0301, 0x030c],
+  n: [0x0301, 0x030c, 0x0303],
+  r: [0x0301, 0x030c],
+  s: [0x0301, 0x030c],
+  t: [0x030c],
+  w: [0x0301, 0x0302, 0x0308, 0x0300],
+  y: [0x0301, 0x0302, 0x0308, 0x0300, 0x0309, 0x0303],
+};
+const NFD_PAIR_ABOVE_COMPOSE_VN_V73: Readonly<Record<string, readonly number[]>> = {
+  // R2: m1 mà NFC(base+m1) có glyph trong subset vietnamese và KHÔNG
+  // trong subset latin (chỉ phần chưa xử lý bởi nhánh breve/horn).
+  a: [0x0309], A: [0x0309], o: [0x0309], O: [0x0309],
+  u: [0x0309, 0x0303], U: [0x0309, 0x0303],
+  // V74 (F4): mở rộng R2 cho E/e/y đo tươi (probe-v74-task1 — chỉ áp
+  // nhóm đo tươi khớp, g2b = 0).
+  E: [0x0309, 0x0303], e: [0x0309, 0x0303], y: [0x0300, 0x0309, 0x0303],
+};
+function nfdPairAboveWidthOverride(baseLetter: string, marks: number[], weight: number): number | undefined {
+  if (marks.length !== 2) return undefined;
+  const m1 = marks[0]!, m2 = marks[1]!;
+  const isTone = (m: number): boolean => m === 0x0301 || m === 0x0300 || m === 0x0309 || m === 0x0303;
+  const isAbove = (m: number): boolean => m >= 0x0300 && m <= 0x031b;
+  if (!isAbove(m1) || !isAbove(m2)) return undefined;
+  const HORN_BASES = 'oOuU';
+  const compose1 = (m: number): number | undefined => {
+    const p = (baseLetter + String.fromCodePoint(m)).normalize('NFC');
+    return p.length === 1 ? charWidthFactorAt(p, weight) : undefined;
+  };
+  // R3: m2 là sừng.
+  if (m2 === 0x031b && HORN_BASES.includes(baseLetter)) {
+    if (m1 === 0x0304 || m1 === 0x0308) return compose1(0x031b);
+    if (m1 === 0x0306 || m1 === 0x030c || m1 === 0x0307 || m1 === 0x030a || m1 === 0x0302 || m1 === 0x031b) {
+      const hw = NFD_HORN_SINGLE_WIDTH_V53[baseLetter];
+      return hw ? interpStepPair(hw, weight) : undefined;
+    }
+    return undefined; // m1 là tone → giữ fallback
+  }
+  // R4: m1 là sừng, m2 là hình (trừ macron/dia → R1 lo).
+  if (m1 === 0x031b && HORN_BASES.includes(baseLetter)
+    && (m2 === 0x0306 || m2 === 0x030c || m2 === 0x0307 || m2 === 0x030a || m2 === 0x0302 || m2 === 0x031b)) {
+    const hw = NFD_HORN_SINGLE_WIDTH_V53[baseLetter];
+    return hw ? interpStepPair(hw, weight) : undefined;
+  }
+  // R1: m2 ∈ {macron, dia}.
+  if ((m2 === 0x0304 || m2 === 0x0308) && (NFD_PAIR_ABOVE_COMPOSE_V73[baseLetter] ?? []).includes(m1)) {
+    return compose1(m1);
+  }
+  // R2: m2 là tone.
+  if (isTone(m2) && (NFD_PAIR_ABOVE_COMPOSE_VN_V73[baseLetter] ?? []).includes(m1)) {
+    return compose1(m1);
+  }
+  return undefined;
+}
+/** V74 (F4): đỉnh ký tự hình+chấm dưới (không thanh) — đo tươi sweep
+ *  (V73: 5 hàng xấu d=-2 @200 w400) + weights-full 6 weight + probe-
+ *  v74-task2 (cụm NFD gộp được khớp hệt ký tự gộp sẵn). Hình+chấm dưới
+ *  nén đỉnh xuống dưới shapeOnly đúng lượng theo (chữ gốc, hình) —
+ *  triplet [w300, w400, w900], nội suy như shapeOnly (Math.round(f×size
+ *  + 0,3) ở nơi dùng): mũ thường a/e/o [0,77, 0,775, 0,78] (thật
+ *  154/155/155/156/156/156); mũ hoa A/E [0,965, 0,965, 0,96] (thật
+ *  193 phang, 192 ở w700/900); mũ hoa O [0,975, 0,975, 0,97] (thật
+ *  195/195/195/195/194/194); sừng thường u [0,63, 0,635, 0,65] (thật
+ *  126/127/127/128/129/130); breve hoa A [0,95, 0,96, 0,97] (thật
+ *  190/192/192/193/193/194). KHÔNG áp: breve thường (ặ đúng sẵn),
+ *  sừng trên o/O/U (ợ/Ợ/Ự đúng sẵn), breve hoa E (không có ký tự),
+ *  cụm NFD không gộp được (e+breve+dot, u+mũ+dot render Liberation —
+ *  mô hình fallback khác, chưa đo). Chỉ khi hình+chấm dưới U+0323,
+ *  không thanh (tone+shape+below chưa có ký tự gộp sẵn nào — giữ
+ *  luật cũ); shapeOnlyFactor giữ nguyên cho hình đơn/không dưới. */
+const BELOW_SHAPE_ASC_V74: Readonly<Record<string, CharWidthTriplet>> = {
+  'a|circumflex': [0.77, 0.775, 0.78],
+  'e|circumflex': [0.77, 0.775, 0.78],
+  'o|circumflex': [0.77, 0.775, 0.78],
+  'A|circumflex': [0.965, 0.965, 0.96],
+  'E|circumflex': [0.965, 0.965, 0.96],
+  'O|circumflex': [0.975, 0.975, 0.97],
+  'u|horn': [0.63, 0.635, 0.65],
+  'A|breve': [0.95, 0.96, 0.97],
+  // V75 (F4): sừng hoa O + chấm dưới (Ợ) — NFD O+sừng+dot xấu d=+2
+  // @200 w400 (est 169 vs thật 171) vì đường NFD không lấy được hệ số
+  // gộp sẵn như precomp (171/35); triplet đo tươi 6 weight (precomp
+  // Ợ: thật @200 170/171/171/172/173/174, @40 34/35/35/35/35/35):
+  // [0,85, 0,855, 0,868] cho @200 đúng hệt mọi weight, @40 đúng hệt
+  // (w400: round(0,855×40+0,3)=35), nội suy w500/600/700 trong ±1.
+  'O|horn': [0.85, 0.855, 0.868],
+};
+function belowShapeAscFactor(baseLetter: string, shapeKind: string | null, weight: number): number | undefined {
+  if (!shapeKind) return undefined;
+  const t = BELOW_SHAPE_ASC_V74[`${baseLetter}|${shapeKind}`];
+  return t ? interpWidthTriplet(t, weight) : undefined;
+}
 /** Phân loại 1 cụm NFD: chữ gốc baseCh + các dấu kết hợp đi sau nó
  *  (marks, theo thứ tự trong chuỗi). Quy tắc đo thật (V52-F4, xem
  *  f4-report.md §(a)) — phân biệt theo multiset dấu, KHÔNG phụ thuộc
@@ -1307,6 +3003,31 @@ function classifyNfdCluster(baseCh: string, marks: number[], weight: number): Nf
   const baseMarks: number[] = [];
   for (let i = 1; i < baseNfd.length; i++) baseMarks.push(baseNfd.codePointAt(i) ?? 0);
   const plain: NfdClusterInfo = { kind: 'plain', eff: baseCh, baseLetter };
+  // V69 (F4): dấu dưới đơn trên ł/þ (không có trong bảng V52) — rộng
+  // Liberation (đo tươi probe-v69-cedilla-supp, max|dW| ≤ 0,03). Đặt
+  // trước return sớm bên dưới để khỏi rơi về hành vi cũ (rộng BVP sai
+  // tới −40px @200). Chỉ cụm 1 dấu dưới; cụm khác trên ł/þ giữ nguyên.
+  if (baseMarks.length === 0 && marks.length === 1
+    && (baseLetter === 'ł' || baseLetter === 'þ')
+    && (marks[0] === 0x0323 || marks[0] === 0x0327 || marks[0] === 0x0328)) {
+    return { ...plain, widthFactor: interpStepPair(SINGLE_BELOW_EXTRA_WIDTH_V69[baseLetter]!, weight) };
+  }
+  // V71 (F4): 2+ dấu dưới trên ł/þ (không có trong bảng V52) — rộng +
+  // ascent Liberation (đo tươi probe-v71-desc2, 108 hàng mỗi base ở
+  // mức 2 dấu: thật = advance Liberation ł 44,43/þ 111,23 @200 w400,
+  // asc 145 = 0,725×; mức 3 dấu đo thêm ở probe blrstv3b: þ+dot+ogo+
+  // ogo/ced thật 80,09 desc — cụm 3 dấu trên þ KHÔNG vào nhánh này
+  // nếu chỉ ghi marks.length === 2 sẽ rơi về plain (est desc 43–52,
+  // asc 152, rộng BVP). Trả kind 'fallback' với widthFactor ghi đè
+  // (KHÔNG trả 'plain' — bài học V70: plain phá ascent cụm) và
+  // ascFactor undefined để nhánh V68 tự tính fbFactor 0,725 từ
+  // ASCENDERS (ł/þ đều trong ASCENDERS). Chỉ khi mọi dấu đều là
+  // dot/ced/ogo trên base trơn.
+  if (baseMarks.length === 0 && marks.length >= 2
+    && (baseLetter === 'ł' || baseLetter === 'þ')
+    && marks.every((m) => m === 0x0323 || m === 0x0327 || m === 0x0328)) {
+    return { kind: 'fallback', eff: baseLetter, baseLetter, widthFactor: interpStepPair(SINGLE_BELOW_EXTRA_WIDTH_V69[baseLetter]!, weight), hasBelow: true, ascFactor: undefined };
+  }
   const table = NFD_FALLBACK_WIDTH_V52[baseLetter];
   if (!table) return plain; // base không có trong bảng đo → giữ hành vi cũ
   const fallbackWidth = (): number => interpStepPair(table, weight);
@@ -1401,6 +3122,11 @@ function classifyNfdCluster(baseCh: string, marks: number[], weight: number): Nf
     // Base trơn + dấu rời.
     if (marks.length === 0) return plain;
     const c = countMarks(marks);
+    // V66 (F4): rộng cặp 2 dấu trên base i/I — nfdPairWidthII (đo
+    // bằng fontTools; BVP-native → rộng glyph G0, Liberation →
+    // advance ký tự đầu NFC). Chỉ định nghĩa khi đúng 2 dấu trên;
+    // mọi nhánh khác pairW66 = undefined và giữ hành vi cũ.
+    const pairW66 = nfdPairWidthII(baseLetter, marks, weight);
     if (marks.length === 1) {
       // 1 dấu: bình thường, trừ (a) i+sừng đơn → dotless, (b) sừng đơn
       // trên o/u/O/U → rộng bảng sừng riêng (V53, đo thật), (c) cặp
@@ -1423,6 +3149,35 @@ function classifyNfdCluster(baseCh: string, marks: number[], weight: number): Nf
       }
       if (shape1 && NFD_SINGLE_FALLBACK_V52[shape1]?.has(baseLetter)) {
         return { ...plain, widthFactor: fallbackWidth() };
+      }
+      // V65 (F4): caron/chấm đơn trên i/I → rộng Liberation (đo tươi
+      // matrix-i-v65 + width-w-v65: i+CARON/DOT realW 44,43 = libW,
+      // est cũ 52,80 = rộng BVP 'i'; I+CARON/DOT realW 55,57 = libW,
+      // est cũ 51,60 = rộng BVP 'I'). Giá trị từ hmtx Liberation Sans
+      // (upm 2048): 'i'/'ǐ' 455 → 0,22217 ≈ 0,222; 'I'/'Ǐ'/'İ' 569 →
+      // 0,27783 ≈ 0,278 (quy ước 3 chữ số như iDotlessWidth/bảng
+      // fallback). i nhảy bước ở w500/600 (Liberation Bold 'i' cũng
+      // 569 — đo 5 weight: w300/400 → 44,43, w600/700/900 → 55,57);
+      // I phẳng 0,278 mọi weight (đo 5 weight đều 55,57).
+      if ((baseLetter === 'i' || baseLetter === 'I') && (shape1 === 'caron' || shape1 === 'dot')) {
+        return { ...plain, widthFactor: baseLetter === 'i' ? (weight <= 500 ? 0.222 : 0.278) : 0.278 };
+      }
+      // V69 (F4): dấu dưới ĐƠN trên base trơn — cụm không compose trong
+      // BVP nên render Liberation: rộng = advance Liberation của base
+      // (NFD_FALLBACK_WIDTH_V52; đo tươi probe-v69-cedilla-all, 1704
+      // hàng không-miễn, max|dW| ≤ 0,03 sau khi trừ ngoại lệ i dưới
+      // đây). Trừ 14 tổ hợp compose BVP (chấm dưới trên nguyên âm,
+      // cedilla trên c/C — giữ hành vi cũ, rộng BVP đã đúng). Riêng
+      // i+cedilla/ogonek: dotless ı [0,222, 0,278] như i+caron/chấm
+      // V65 (thật 44,43px @200 w≤500, không phải Liberation i 0,278×).
+      if (c.nBelow === 1) {
+        const mBelow = marks[0]!;
+        const bvpCompose69 = (mBelow === 0x0323 && 'aeiouyAEIOUYĐđ'.includes(baseLetter))
+          || (mBelow === 0x0327 && (baseLetter === 'c' || baseLetter === 'C'));
+        if (!bvpCompose69) {
+          if (baseLetter === 'i' && mBelow !== 0x0323) return { ...plain, widthFactor: weight <= 500 ? 0.222 : 0.278 };
+          return { ...plain, widthFactor: fallbackWidth() };
+        }
       }
       return plain;
     }
@@ -1459,10 +3214,98 @@ function classifyNfdCluster(baseCh: string, marks: number[], weight: number): Nf
       // (đo tươi stackOther: vòng+[sắc, móc] thật 38px @40) nên boost
       // móc phải cộng cho cả cụm này.
       const fb = fallback(c.shapes, aboveCount, false, c.firstToneKind, c.firstToneCode, c.hasHook);
-      return w !== undefined ? { ...fb, widthFactor: w } : fb;
+      // V66 (F4): rộng cặp i/I thắng override sừng (hai quy tắc đồng ý
+      // ở mọi weight đã đo; chỉ khác ở w550 chưa đo, weight không dùng
+      // trong app — xem f4-verdict.md §1).
+      // V73 (F4): rộng cặp 2 dấu trên (R1/R2/R3/R4) thắng fallback
+      // Liberation khi trình duyệt compose (base+m1) — chỉ ghi đè
+      // rộng, kind vẫn fallback (ascent/descent không đổi).
+      const ov = nfdPairAboveWidthOverride(baseLetter, marks, weight);
+      if (ov !== undefined) return { ...fb, widthFactor: ov };
+      return pairW66 !== undefined ? { ...fb, widthFactor: pairW66 } : w !== undefined ? { ...fb, widthFactor: w } : fb;
+    }
+    // V70 (F4): cụm 2 dấu dưới trên base trơn, dấu đầu là chấm dưới —
+    // rộng = rộng cụm 1 dấu với dấu CUỐI (đo tươi fbfloor-v70,
+    // preload đúng weight: dot+dot 648/648, dot+ogo 648/648, dot+ced
+    // 624/648 khớp rộng 1 dấu dấu cuối; 24 hàng còn lại là c/C+dot+
+    // ced — thật = rộng chấm dưới đơn = Liberation, không phải rộng
+    // ç BVP; i+dot+ced/ogo thật = dotless ı 44,43 như i+ced/ogo đơn).
+    // Chỉ áp khi cả 2 dấu đều là dot/ced/ogo đã đo; dấu dưới khác
+    // (0331/0330) hoặc dấu đầu không phải chấm dưới thì giữ fallback.
+    // Trả kind 'fallback' với widthFactor ghi đè (KHÔNG trả 'plain'):
+    // estimateTextMetrics dùng kind fallback cho ascent/descent cụm
+    // (đang đúng, badAsc 0) — trả plain sẽ đổi ascent của cả cụm.
+    if (c.nShape === 0 && c.nTone === 0 && c.nBelow === 2 && marks[0] === 0x0323
+      && (marks[1] === 0x0323 || marks[1] === 0x0327 || marks[1] === 0x0328)) {
+      const m2 = marks[1]!;
+      const fb70 = fallback(c.shapes, aboveCount, true, c.toneKind, c.toneCode);
+      // i + dấu dưới thứ hai là ced/ogo → dotless ı (như i+ced/ogo
+      // đơn V69); i+dot+dot đi nhánh BVP dưới (rộng 'ị').
+      if (baseLetter === 'i' && m2 !== 0x0323) {
+        return { ...fb70, widthFactor: interpStepPair([0.222, 0.278], weight) };
+      }
+      // c/C + cedilla cuối → Liberation (cụm 2 dấu không compose
+      // thành ç BVP; thật = advance Liberation c/C = rộng chấm dưới
+      // đơn trên c/C).
+      if (m2 === 0x0327 && (baseLetter === 'c' || baseLetter === 'C')) {
+        return { ...fb70, widthFactor: fallbackWidth() };
+      }
+      // Dấu cuối compose BVP (chấm dưới trên nguyên âm/Đ/đ) → rộng
+      // ký tự gộp NFC ('ạ' 130,6 / 'Đ' 157,6 @200 w400); còn lại
+      // Liberation = fallbackWidth() (đã đúng từ trước).
+      if (m2 === 0x0323 && 'aeiouyAEIOUYĐđ'.includes(baseLetter)) {
+        const composed = (baseLetter + String.fromCodePoint(0x0323)).normalize('NFC');
+        const wCh = composed.length === 1 ? composed : baseLetter;
+        return { ...fb70, widthFactor: charWidthFactorAt(wCh, weight) };
+      }
+      return { ...fb70, widthFactor: fallbackWidth() };
+    }
+    // V70 (F4): i + 2 dấu dưới đều là cedilla/ogonek (không có chấm
+    // dưới) → dotless ı (đo tươi fbfloor2-v70: 4 combo × 2 cỡ, thật
+    // 44,43px @200 w400 = 0,222×, w700 = 55,57 = 0,278×; est cũ
+    // 0,278 phẳng sai 8 hàng w400). Giữ kind fallback như cũ (chỉ
+    // ghi đè rộng).
+    if (baseLetter === 'i' && marks.length === 2
+      && (marks[0] === 0x0327 || marks[0] === 0x0328)
+      && (marks[1] === 0x0327 || marks[1] === 0x0328)) {
+      const fb70i = fallback(c.shapes, aboveCount, true, c.toneKind, c.toneCode);
+      return { ...fb70i, widthFactor: interpStepPair([0.222, 0.278], weight) };
+    }
+    // V71 (F4): i + ≥2 dấu dưới TOÀN dấu dưới, có ced/ogo trong cụm →
+    // dotless ı (đo tươi probe-v71-desc2/supp: i+ced+dot, i+ogo+dot
+    // thật 44,43/55,57 = [0,222, 0,278]; i+dot+ced+ogo 3 dấu cũng
+    // dotless). Đặt sau 2 nhánh V70 (đã bao i+dot+ced/ogo và i+ced/
+    // ogo thuần); nhánh này bao các hoán vị còn lại (i+ced+dot,
+    // i+ogo+dot, i+3 dấu có ced/ogo). Toàn chấm dưới (i+dot+dot…)
+    // KHÔNG vào đây — giữ đường BVP 'ị' của nhánh V70 số 1.
+    if (baseLetter === 'i' && c.nBelow >= 2 && marks.length === c.nBelow
+      && marks.every((m) => m === 0x0323 || m === 0x0327 || m === 0x0328)
+      && marks.some((m) => m === 0x0327 || m === 0x0328)) {
+      const fb71i = fallback(c.shapes, aboveCount, true, c.toneKind, c.toneCode);
+      return { ...fb71i, widthFactor: interpStepPair([0.222, 0.278], weight) };
+    }
+    // V71 (F4): base trơn nguyên âm/Đ/đ + 3 chấm dưới → rộng = rộng ký
+    // tự gộp NFC ('ạ'/'ẹ'…; đo tươi supp-plain3: a+dot+dot+dot thật
+    // 130,6 @200 w400 = rộng 'ạ', không phải Liberation 'a' 111,2;
+    // e+dot+dot+dot thật 121,8 = rộng 'ẹ'. Base không phải nguyên âm
+    // (b+dot+dot+dot thật = Liberation b) giữ fallback. i+3 chấm theo
+    // cùng suy luận (chỉ a/e đo ở mức 3 dấu; i+2 chấm đã theo 'ị').
+    // V72 (F4): mở rộng cho ≥3 chấm (đo tươi probe-v72-task3: 4/5
+    // chấm thật = rộng ký tự gộp NFC 1 chấm, như 3 chấm — vd. a×4
+    // 130,6 @200 w400 = 'ạ'; Y×4 133 = 'Ỵ'/Y; Đ×4 157,6 = 'Đ').
+    if (marks.length >= 3 && marks.every((m) => m === 0x0323)
+      && 'aeiouyAEIOUYĐđ'.includes(baseLetter)) {
+      const composed = (baseLetter + String.fromCodePoint(0x0323)).normalize('NFC');
+      const wCh = composed.length === 1 ? composed : baseLetter;
+      const fb71d3 = fallback(c.shapes, aboveCount, true, c.toneKind, c.toneCode);
+      return { ...fb71d3, widthFactor: charWidthFactorAt(wCh, weight) };
     }
     // tone+tone, shape+shape, below+below, còn lại → fallback.
-    return fallback(c.shapes, aboveCount, c.nBelow > 0, c.toneKind, c.toneCode);
+    const fb66 = fallback(c.shapes, aboveCount, c.nBelow > 0, c.toneKind, c.toneCode);
+    // V73 (F4): rộng cặp 2 dấu trên (xem nhánh shape+tone).
+    const ov66 = nfdPairAboveWidthOverride(baseLetter, marks, weight);
+    if (ov66 !== undefined) return { ...fb66, widthFactor: ov66 };
+    return pairW66 !== undefined ? { ...fb66, widthFactor: pairW66 } : fb66;
   }
   // Base gộp sẵn + dấu thừa: trình duyệt KHÔNG tách base để compose lại.
   const bc = countMarks(baseMarks);
@@ -1479,6 +3322,44 @@ function classifyNfdCluster(baseCh: string, marks: number[], weight: number): Nf
     if (bc.nShape > 0 && bc.nTone > 0) {
       const nfc = nfcHead(clusterStr);
       if (nfc) return { kind: 'partial', eff: nfc, baseLetter };
+    }
+    // V70 (F4): base gộp sẵn chấm dưới BVP (ạ/ẹ/ọ/ụ/Ạ/Ẹ/Ọ/Ụ — chấm
+    // dưới trên nguyên âm) + chấm dưới thừa → rộng = rộng ký tự gốc
+    // (đo tươi fbfloor-v70: pre+dot 96/96 khớp rộng ký tự gốc, vd. ạ
+    // 130,6 @200 w400; ạ+ogo giữ fallback — đã đúng 0 xấu). Giữ kind
+    // fallback như cũ (chỉ ghi đè rộng) để ascent/descent cụm không
+    // đổi.
+    // V71 (F4): mở rộng cho 2 chấm thừa (ạ+dot+dot, ị+dot+dot, ỵ+dot+
+    // dot… thật = rộng ký tự gốc, đo tươi probe-v71-desc2/supp: 83
+    // hàng pre+dot+dot + 31 hàng ị/ỵ/Ị/Ỵ+dot+dot). Chỉ cả 2 đều là
+    // chấm dưới — combo 2 extra khác (dot+ced, dot+ogo…) đã đúng với
+    // fallback Liberation, KHÔNG chạm.
+    // V72 (F4): mở rộng cho ≥3 chấm thừa (đo tươi probe-v72-
+    // task3pre: ạ+3 chấm thừa thật 130,6 = rộng 'ạ', +4 chấm thừa
+    // cũng 130,6; descent 4/5 dấu tổng theo STEP tuyến tính — xem
+    // nfdDoubleBelowDescFactor).
+    if (baseMarks.length === 1 && baseMarks[0] === 0x0323
+      && 'aeiouyAEIOUY'.includes(baseLetter)
+      && marks.length >= 1 && marks.every((m) => m === 0x0323)) {
+      const fb70pre = fallback(allShapes, aboveCount, hasBelow, ec.toneKind ?? bc.toneKind, ec.toneCode ?? bc.toneCode);
+      return { ...fb70pre, widthFactor: charWidthFactorAt(baseCh, weight) };
+    }
+    // V71 (F4): base gộp sẵn gốc 'i' + dấu dưới thừa → dotless ı
+    // (đo tươi probe-v71-desc2/supp: į+dot/ced/ogo thật 44,43 =
+    // [0,222, 0,278], không phải BVP 'į' 55,6; ị + dấu thừa chứa
+    // ced/ogo thật 44,43 — 8 combo × 6 hàng). Chỉ chữ thường 'i':
+    // Ị/Ỵ/ỵ đã đúng, không chạm. ị+dot / ị+dot+dot giữ nhánh V70
+    // trên (rộng BVP 'ị'); į+dot+dot theo cùng suy luận (chỉ đo 1
+    // dấu thừa trên į).
+    if (baseLetter === 'i' && marks.length >= 1
+      && marks.every((m) => m === 0x0323 || m === 0x0327 || m === 0x0328)) {
+      const isOgoBase = baseMarks.length === 1 && baseMarks[0] === 0x0328;
+      const isDotBaseWithCedOgo = baseMarks.length === 1 && baseMarks[0] === 0x0323
+        && marks.some((m) => m === 0x0327 || m === 0x0328);
+      if (isOgoBase || isDotBaseWithCedOgo) {
+        const fb71pre = fallback(allShapes, aboveCount, hasBelow, ec.toneKind ?? bc.toneKind, ec.toneCode ?? bc.toneCode);
+        return { ...fb71pre, widthFactor: interpStepPair([0.222, 0.278], weight) };
+      }
     }
     return fallback(allShapes, aboveCount, hasBelow, ec.toneKind ?? bc.toneKind, ec.toneCode ?? bc.toneCode);
   }
@@ -1541,6 +3422,30 @@ const ASCENT_SPECIAL: Readonly<Record<string, CharWidthTriplet>> = {
   'Ơ': [0.85, 0.855, 0.87],
   'Ợ': [0.85, 0.855, 0.87],
   'š': [0.74, 0.745, 0.76],
+  // V67 (F4): 'u'/'x'/'z' trơn — yMax BVP 530/1000 (đo fontTools trên
+  // cả 6 file woff2 300–900, phẳng mọi weight), trong khi luật class
+  // x-height 0,54× đúng cho nhóm yMax 540 (a/c/e/m/n/o/s). Thật @200:
+  // 106 vs est cũ 108 ở MỌI weight; @80: 42 vs 44; @160: 85 vs 87.
+  // Hệ số 0,53 = đỉnh hình học 530/1000 (KHÔNG fit từ số đo) —
+  // validation browser preload đúng (scratch/plain-low-v67.json,
+  // 7 cỡ × 6 weight = 42 hàng/chữ): xấu 18/6/12 → 0/0/0 cho u/x/z,
+  // max|d| = 1; áp 0,53 cho nhóm 540 sẽ PHÁ 12–15 hàng mỗi chữ nên
+  // ranh giới là đúng yMax. Chỉ áp cho ký tự trơn đúng nghĩa (lookup
+  // theo ch chính xác — ký tự gộp sẵn 'ú'/'ẍ'… không chạm; cụm NFD
+  // có dấu đi pendingSingle6/stack/luật class như cũ vì hệ số dấu
+  // ≥ 0,62× luôn thắng max()).
+  'u': [0.53, 0.53, 0.53],
+  'x': [0.53, 0.53, 0.53],
+  'z': [0.53, 0.53, 0.53],
+  // V68 (F4): 'v'/'w'/'y' trơn — cùng nhóm yMax BVP 530/1000 như
+  // u/x/z (fontTools, phẳng mọi weight; V67 chỉ đo u/x/z nên sót).
+  // Đo tươi preload đúng (scratch/plain-asc-v68.json, 7 cỡ × 6 weight
+  // = 42 hàng/chữ): 0,54 cũ xấu 12/42 mỗi chữ (d=−2 @80/@200, thật 106
+  // vs est 108 @200); 0,53 → 0 xấu, max|d| = 1 (vd. @80: 43 vs thật 42).
+  // Chỉ áp cho ký tự trơn đúng nghĩa (lookup theo ch chính xác).
+  'v': [0.53, 0.53, 0.53],
+  'w': [0.53, 0.53, 0.53],
+  'y': [0.53, 0.53, 0.53],
 };
 /** V55: ascent ký tự GỘP SẴN đa dấu Latin Extended (U+01D5–U+1E7B)
  *  không thuộc tiếng Việt — bảng tra theo TỪNG KÝ TỰ, giá trị = realAsc
@@ -1554,9 +3459,14 @@ const ASCENT_SPECIAL: Readonly<Record<string, CharWidthTriplet>> = {
  *  ước 33 — 0,83×40+0,3 = 33,4999… do float nên round ra 33, không phải
  *  34 như Opus tính tay; PARITY-55 ghi đúng 33). Cả 2 được bù +1px trong
  *  cửa 35–42px từ V56 (TABLE_SNAP_BOOST_V56, xem dưới).
- *  GIỚI HẠN: chỉ đo w400 → áp phẳng mọi weight (chưa có số w300/w900).
+ *  GIỚI HẠN (V55): chỉ đo w400 → áp phẳng mọi weight (chưa có số w300/w900).
+ *  V57: giới hạn này đã gỡ cho 24+2 ký tự (hệ số nặng/triplet, xem
+ *  ASCENT_PRECOMPOSED_MULTI_HEAVY_V57); các ký tự còn lại trong bảng đã
+ *  đo thật 6 weight (300/400/500/600/700/900, @200/@40, weights-full-v57)
+ *  và phẳng (|d| ≤ 1 ở mọi weight) nên giữ hệ số nhẹ mọi weight.
  *  Ký tự tiếng Việt (Ấ…Ự) và ký tự đã đúng (Ǻ ǻ Ḕ ḕ Ḗ ḗ Ṑ ṑ Ṓ ṓ ṥ —
- *  mô hình H V54) KHÔNG có trong bảng. */
+ *  mô hình H V54) KHÔNG có trong bảng — trừ 6 ký tự H được đưa vào ở
+ *  V57 để gắn hệ số nặng (xem ghi chú cuối bảng). */
 const ASCENT_PRECOMPOSED_MULTI_V55: Readonly<Record<string, number>> = {
   // dia/tilde/dot + tone/caron/macron, hoa: 180 (0,90×)
   'Ǖ': 0.9, 'Ǘ': 0.9, 'Ǚ': 0.9, 'Ǜ': 0.9, 'Ǟ': 0.9, 'Ǡ': 0.9,
@@ -1576,6 +3486,48 @@ const ASCENT_PRECOMPOSED_MULTI_V55: Readonly<Record<string, number>> = {
   'Ḉ': 0.87, 'ḉ': 0.74, // cedilla + sắc 174/148
   'Ḝ': 0.915, 'ḝ': 0.74, // cedilla + breve 183/148
   'Ǭ': 0.83, 'ǭ': 0.67, // ogonek + macron 166/134
+  // V57: +6 ký tự mô hình H đưa vào bảng để gắn hệ số nặng (giá trị nhẹ =
+  // đúng hệ số H V54 nên w400 không đổi: Ǻ/ǻ ring+A/a 0,91; ḕ/ḗ/ṑ/ṓ
+  // macron+e/o 0,875 — xem nfdShapeHeight; đã kiểm chứng dense 6–60px
+  // w400: 0 ca mới |d|>1). Xem ASCENT_PRECOMPOSED_MULTI_HEAVY_V57.
+  'Ǻ': 0.91, 'ǻ': 0.91, 'ḕ': 0.875, 'ḗ': 0.875, 'ṑ': 0.875, 'ṓ': 0.875,
+};
+/** V57: hệ số ascent NẶNG (w≥600) cho ký tự gộp sẵn đa dấu — bảng V55 áp
+ *  phẳng mọi weight nhưng đo thật 6 weight (w300/400/500/600/700/900,
+ *  @200/@40, toàn bộ 114 ký tự sweep — weights-full-v57.json) cho thấy
+ *  24 ký tự NHẢY BƯỚC ở ngưỡng w500/600 (phẳng ≤500, phẳng 600–900 —
+ *  vd. Ǭ 166→173, ṧ 149→172, Ǻ 182→207, ǻ 182→197 @200; ḕ/ḗ/Ḝ/ṑ/ṓ
+ *  đi XUỐNG: 175→171 / 183→177) nên nội suy tuyến tính SAI, phải dùng
+ *  interpStepPair như bảng rộng CHAR_WIDTH_STEP_V53. Chỉ liệt kê ký tự
+ *  đã đo là nhảy bước (|d|>1 @200 w600); ký tự khác giữ hệ số V55 mọi
+ *  weight (đo thật: |d| ≤ 1 ở cả 6 weight). Ṻ/ṻ KHÔNG ở đây — tăng đều
+ *  theo weight nên dùng triplet riêng (xem dưới).
+ *  LƯU Ý CHỌN HỆ SỐ (dense 6–60px, dense-v57.json): Ḝ dùng 0,89 thay vì
+ *  0,885 (=177/200): 0,885 cho @200 đúng tuyệt đối nhưng phá @25 w600
+ *  (d +1→+2); 0,89 cho @200 d=−1 (trong ngưỡng), @40 d=+1, @25 d=+1 —
+ *  0 ca mới |d|>1 trên toàn bộ dense. Ǜ KHÔNG có trong bảng này: nặng
+ *  0,905 sửa @200 (+1→0) nhưng phá @60 w600/w900 (d −1→−2); để hệ số
+ *  nhẹ 0,9 (d=+1 ở w600, trong ngưỡng). Mô phỏng đầy đủ: sweep @200
+ *  w600 bad 55→31, w900 62→38; @40 w600/700/900 bad 12/13/13→0;
+ *  badDesc 6/4→0; dense 755→64 bad, 0 ca mới; w400 không đổi. */
+const ASCENT_PRECOMPOSED_MULTI_HEAVY_V57: Readonly<Record<string, number>> = {
+  'ǖ': 0.825, 'ǟ': 0.825, 'ǡ': 0.825, 'ȫ': 0.825, 'ȱ': 0.825, // dia+macron thường 161→165
+  'ǚ': 0.885, 'Ḉ': 0.89, 'ṍ': 0.885, 'ṹ': 0.885, // 174/175→177/178
+  'Ǭ': 0.865, 'ḹ': 0.865, // ogonek+macron / chấm dưới+macron 166→173
+  'Ǻ': 1.035, 'ǻ': 0.985, // ring+A/a 182→207/197 (nhẹ = H-model 0,91)
+  'ḕ': 0.855, 'ḗ': 0.855, 'Ḝ': 0.89, 'ṑ': 0.855, 'ṓ': 0.855, // đi xuống: 175→171 / 183→177 (Ḝ 0,89, xem ghi chú trên)
+  'ṏ': 0.855, 'Ṥ': 0.9, 'ṧ': 0.86, 'Ṩ': 0.865, // 169→171 / 178→180 / 149→172 / 175→173
+  'Ǚ': 0.905, // 180→181 (trong ngưỡng nhưng đo thật +1)
+};
+/** V57: ascent Ṻ/ṻ theo weight — TĂNG ĐỀU (không nhảy bước): realAsc @200
+ *  Ṻ 227,2/229,2/231,2/232,2/234/237, ṻ 185,2/187,2/189,2/190,2/192/195
+ *  ở w300/400/500/600/700/900 nên dùng triplet [w300, w400, w900] nội
+ *  suy tuyến tính (như chiều rộng — lệch nội suy ≤ 0,8px @200, ≤ 0,6px
+ *  @40 trên mọi điểm đã đo; dense 6–60px: 0 ca mới |d|>1, chỉ còn
+ *  nhiễu làm tròn ±1,0x ở vài cỡ — có sẵn từ trước ở w400). */
+const ASCENT_PRECOMPOSED_MULTI_TRIPLET_V57: Readonly<Record<string, CharWidthTriplet>> = {
+  'Ṻ': [1.136, 1.146, 1.185],
+  'ṻ': [0.926, 0.936, 0.975],
 };
 /** V55: descent ký tự gộp sẵn đa dấu (round(f×size), sweep @200/@40):
  *  - 2 dấu trên: thật 2px @200, 0 @40 (Ṻ/ṻ 1 @40) → 0,01 (round →
@@ -1585,7 +3537,10 @@ const ASCENT_PRECOMPOSED_MULTI_V55: Readonly<Record<string, number>> = {
  *  - cedilla + hình (Ḉ ḉ Ḝ ḝ: 41–43 @200 / 8 @40) và ogonek + macron
  *    (Ǭ ǭ: 42 / 8) → 0,21 (42 / 8).
  *  Ký tự có mục ở đây KHÔNG bật cờ chấm dưới/cedilla/ogonek thường
- *  (ceil 0,227/0,26/0,17 cho 46/52/34 @200 — sai). Chỉ đo w400. */
+ *  (ceil 0,227/0,26/0,17 cho 46/52/34 @200 — sai). Chỉ đo w400.
+ *  V57: 6 ký tự dấu dưới có hệ số nặng riêng (xem
+ *  DESC_PRECOMPOSED_MULTI_HEAVY_V57); còn lại giữ phẳng mọi weight
+ *  (đo thật 6 weight |d| ≤ 1). */
 const DESC_PRECOMPOSED_MULTI_V55: Readonly<Record<string, number>> = {
   'Ǖ': 0.01, 'ǖ': 0.01, 'Ǘ': 0.01, 'ǘ': 0.01, 'Ǚ': 0.01, 'ǚ': 0.01,
   'Ǜ': 0.01, 'ǜ': 0.01, 'Ǟ': 0.01, 'ǟ': 0.01, 'Ǡ': 0.01, 'ǡ': 0.01,
@@ -1596,6 +3551,16 @@ const DESC_PRECOMPOSED_MULTI_V55: Readonly<Record<string, number>> = {
   'ṻ': 0.01,
   'Ḹ': 0.15, 'ḹ': 0.15, 'Ṝ': 0.15, 'ṝ': 0.15, 'Ṩ': 0.15, 'ṩ': 0.15,
   'Ḉ': 0.21, 'ḉ': 0.21, 'Ḝ': 0.21, 'ḝ': 0.21, 'Ǭ': 0.21, 'ǭ': 0.21,
+};
+/** V57: descent NẶNG (w≥600) cho ký tự gộp sẵn đa dấu có dấu dưới — đo
+ *  thật 6 weight: Ḹ/Ṝ/ṝ/Ṩ 30→36, ḹ/ṩ 31→37 @200 (phẳng ≤500, phẳng
+ *  600–900); @40 w600 thật 8 vs ước nhẹ 6 → hệ số nặng cho 7 (còn +1,
+ *  trong ngưỡng). Mô phỏng: badDesc @200 w600/700/900 6→0, @40 4→0;
+ *  dense 6–60px 0 ca mới |d|>1. Các ký tự desc khác (0,01 / 0,21)
+ *  không đổi theo weight (đo thật |d| ≤ 1 ở cả 6 weight). */
+const DESC_PRECOMPOSED_MULTI_HEAVY_V57: Readonly<Record<string, number>> = {
+  'Ḹ': 0.18, 'Ṝ': 0.18, 'ṝ': 0.18, 'Ṩ': 0.18,
+  'ḹ': 0.185, 'ṩ': 0.185,
 };
 /** V56: bù hinting snap cho 2 ký tự bảng V55 còn bad @40 (đo tươi —
  *  probe-snap-v56.mjs + dense-v56.json): 'Ǚ' (thật 38, ước 36) và 'Ǭ'
@@ -1612,8 +3577,14 @@ const DESC_PRECOMPOSED_MULTI_V55: Readonly<Record<string, number>> = {
  *  Ǚ; +2 chỉ ở size==40 làm est mất đơn điệu 39→40→41 cho Ǭ (33, 35,
  *  34) trong khi thật đơn điệu (33, 35, 35). Chỉ cộng khi ký tự snap là
  *  max của dòng (như HOOK_FALLBACK_BOOST_V54). Dạng NFD rời của 2 cụm
- *  này (O/U + dấu rời) KHÔNG được bù — thuộc nợ NFD nhóm 4. */
-const TABLE_SNAP_CHARS_V56: ReadonlySet<string> = new Set(['Ǭ', 'Ǚ']);
+ *  này (O/U + dấu rời) KHÔNG được bù — thuộc nợ NFD nhóm 4.
+ *  V57: +3 ký tự 'Ṏ'/'Ṥ'/'Ṧ' — đo DÀY 6–60px ở w400/w600/w900
+ *  (dense-v57.json): 3 ký tự này là những ca duy nhất còn d=+2 đúng
+ *  @40 ở w≥600 (Ṥ thêm @36 w600 d=+2) trong khi mọi cỡ khác trong cửa
+ *  sổ [35,42] đều d ∈ {0,+1} ở cả 3 weight nên +1px không phá ca nào
+ *  (mô phỏng dense: cửa sổ sau patch toàn d ∈ {−1,0,+1}; @40 w600/700/
+ *  900 bad 12/13/13→0 cùng với bảng nặng). */
+const TABLE_SNAP_CHARS_V56: ReadonlySet<string> = new Set(['Ǭ', 'Ǚ', 'Ṏ', 'Ṥ', 'Ṧ']);
 const TABLE_SNAP_BOOST_V56 = 1;
 /** Ascent/descent dấu câu theo weight ([w300, w400, w900], đo thật 200px —
  *  dấu câu ĐẶC BIỆT phụ thuộc weight, vd. '.' asc 0,105→0,19 từ w300 lên
@@ -1686,7 +3657,7 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
   let ascentFactor = 0;
   let hasDotBelow = false; // chấm dưới (U+0323/0331/0330): descent ceil [0,215, 0,227, 0,26] theo weight (V52: 0,23 → 0,227 ở w400)
   let hasCedilla = false; // cedilla (U+0327): sâu hơn chấm dưới — descent ceil [0,255, 0,26, 0,26] (V52: [0,26, 0,265, 0,265] → [0,255, 0,26, 0,26])
-  let hasDescender = false; // chữ thò xuống gjpqyþ: descent round [0,21, 0,21, 0,215] (đo 200px: g 0,21×, j/p/q/y 0,2031×)
+  let descenderFactor = 0; // V72: hệ số descent RIÊNG theo chữ (xem descenderFactorFor) — g [0,21, 0,21, 0,215]; p/q/y/þ 0,195; j interpWeight6; 0 = không có descender
   let hasOgonek = false; // ogonek (U+0328): descent ceil theo nhóm (V53, xem dưới — ę/Ų sâu hơn ą/į/ų)
   let hasOgonekE = false; // V53: ogonek trên base e/U (ę/Ų): descent ceil [0,17, 0,18, 0,195] (đo 200px)
   let hasOgonekU = false; // V54: ogonek trên base U (Ų) sâu hơn ę ở w900: descent ceil [0,17, 0,18, 0,20] (đo tươi: Ų w900 @200 thật 40px = 0,20×, ę 39px = 0,195×; các cỡ khác 2 nhóm giống nhau nên chỉ khác phần tử w900)
@@ -1695,6 +3666,7 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
   let hasFallbackBelow = false; // V52 (F4): cụm NFD fallback có dấu dưới — descent round(0,15×size) (đo thật), không dùng ceil chấm dưới
   let hasFallbackBelowDia = false; // V53: cụm fallback umlaut + dấu dưới — descent ceil(0,23×size) (đo thật: desc 10px @40 / 46px @200)
   let hasX = false; // ký tự X_SET: descent tối thiểu 1px (overshoot ~0,01×)
+  let hasRoundBottom = false; // V58: chữ đáy tròn (ROUND_BOTTOM_V58): descent round(0,01×size), không sàn 1px
   let hasNonPunct = false; // chuỗi có ký tự không phải dấu câu (desc >= 0)
   let punctDescMax = -Infinity; // descent lớn nhất trong các dấu câu (có thể âm)
   let precompDescMax = 0; // V55: descent ký tự gộp sẵn đa dấu (DESC_PRECOMPOSED_MULTI_V55)
@@ -1705,14 +3677,46 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
   // không có) — để cộng HOOK_FALLBACK_BOOST_V54 khi cụm đó là max của
   // dòng (xem cuối hàm). Chỉ cụm fallback (không phải plain/stacking).
   let hookFallbackFactor = 0;
-  // V56: hệ số ascent của ký tự snap bảng V55 ('Ǭ'/'Ǚ') — để cộng
-  // TABLE_SNAP_BOOST_V56 khi ký tự đó là max của dòng (xem cuối hàm).
+  // V56: hệ số ascent của ký tự snap bảng V55 ('Ǭ'/'Ǚ'; V57 thêm
+  // 'Ṏ'/'Ṥ'/'Ṧ') — để cộng TABLE_SNAP_BOOST_V56 khi ký tự đó là max
+  // của dòng (xem cuối hàm).
   let snapBoostFactor = 0;
   // V54: mốc thay thế đóng góp của cụm khi sừng rời theo sau base chỉ
   // có thanh (Ó+U+031B, xem nhánh dấu kết hợp): ascentFactor ngay
   // trước khi xử lý ký tự gốc của cụm + cờ "dấu này đứng ngay sau
   // ký tự gốc" (dấu thứ 2 trở đi / sau khoảng trắng thì không tính).
   let prevClusterBase = 0;
+  // V64: hệ số đơn i/I đang chờ áp cho dấu kết hợp ngay sau ký tự gốc
+  // (chỉ khi ký tự gốc là i/I trơn + đúng 1 dấu trên, weight 400 —
+  // xem khối lookahead bên dưới). Dấu đó tiêu thụ rồi xóa.
+  let pendingSingleII: number | null = null;
+  // V66: hệ số đơn a/A/o/O/u/U đang chờ áp cho dấu kết hợp ngay sau
+  // ký tự gốc (chỉ khi ký tự gốc là base trơn trong 6 + đúng 1 dấu
+  // trên — bảng theo weight NFD_SINGLE_6_BY_WEIGHT_V67 (V67),
+  // xem khối lookahead bên dưới). Dấu đó tiêu thụ rồi xóa.
+  let pendingSingle6: number | null = null;
+  // V69: hệ số đơn dấu dưới đang chờ áp cho dấu kết hợp ngay sau ký tự
+  // gốc (chỉ khi ký tự gốc là base trơn đã đo + đúng 1 dấu dưới —
+  // bảng nfdSingleBelowFactor, xem khối lookahead bên dưới). Dấu đó
+  // tiêu thụ rồi xóa.
+  let pendingSingleBelow: number | null = null;
+  // V70: hệ số DESCENT Liberation của cụm đơn dấu dưới đang chờ
+  // (nfdSingleBelowDescFactor; null = tổ hợp compose BVP → giữ cờ
+  // descent cũ). Tiêu thụ cùng pendingSingleBelow.
+  let pendingSingleBelowDesc: number | null = null;
+  // V74: hệ số hình+chấm dưới đang chờ áp cho dấu HÌNH ngay sau ký tự
+  // gốc (chỉ khi base trơn + đúng 2 dấu: 1 hình + 1 chấm dưới U+0323,
+  // không thanh, cụm gộp được thành ký tự gộp sẵn có trong bảng
+  // BELOW_SHAPE_ASC_V74 — xem khối lookahead bên dưới). Dấu hình tiêu
+  // thụ rồi xóa; dấu chấm dưới (trước/sau) qua luật thường để giữ cờ
+  // descent (hasDotBelow) như cũ.
+  let pendingBelowShape: number | null = null;
+  // V70: descent (px, đã làm tròn) lớn nhất do cụm đơn dấu dưới
+  // Liberation đóng góp trong dòng — max ở cuối hàm như các cờ khác.
+  let singleBelowDescMax = 0;
+  // V71: descent (px, đã làm tròn) lớn nhất do cụm 2+ dấu dưới xếp
+  // chồng Liberation đóng góp — max ở cuối hàm như singleBelowDescMax.
+  let doubleBelowDescMax = 0;
   let prevIsBaseChar = false;
   // V53: xếp chồng thanh thừa trên base đã có hình+thanh (vd. Ế+sắc,
   // Ắ+sắc): đỉnh thật cao hơn hệ số gốc một lượng đo được (xem
@@ -1818,17 +3822,60 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
   // Mũ hoa sắc-huyền/ngã CHỐT [1,13, 1,135, 1,12] (không phải descent
   // [1,125, 1,135, 1,115]): w700 nội suy 1,126 cho 'Ồ' 33,99px ra 39px
   // đúng (descent cho 38, làm sai thêm 1 verdict FIT 'Ồ' w700).
+  // V62 (F4, THỬ NGHIỆM — xem f4-verdict.md §1): sừng+thanh w400 −0,01×
+  // (thường 0,805→0,795; hoa 1,015→1,01) và breve hoa+móc w400 −0,01×
+  // (1,21→1,20) — sửa 9 hàng NFD @200 còn xấu (ớ/ờ/ứ/ừ/Ớ/Ờ/Ứ/Ừ 161/203
+  // →159/202; Ẳ 242→240) và 9 hàng sweep/F4-119 tương ứng; chỉ đổi giá trị
+  // giữa (w400), w300/w900 giữ nguyên. Hoa lấy 1,01 (không phải 1,005)
+  // vì 1,005 cho @40 ra 40,5 (float 40,4999…→40, lệch thật 41) trong khi
+  // 1,01 cho @40 đúng 41 và @200 lệch +1 (trong dung sai).
   const shapeDoubleFactor = (sk: ShapeKind, upper: boolean, tk: ToneKind, w: number): number => {
     if (upper) {
-      if (sk === 'circumflex') return tk === 'hook' ? fAt([1.16, 1.17, 1.17], w) : tk === 'tilde' ? fAt([1.15, 1.15, 1.18], w) : fAt([1.13, 1.135, 1.12], w);
-      if (sk === 'breve') return tk === 'hook' ? fAt([1.19, 1.21, 1.25], w) : tk === 'tilde' ? fAt([1.125, 1.14, 1.18], w) : fAt([1.15, 1.17, 1.185], w);
-      if (sk === 'horn') return tk === 'hook' ? fAt([1.02, 1.03, 1.04], w) : tk === 'tilde' ? fAt([0.955, 0.965, 0.99], w) : fAt([1.005, 1.015, 1.0], w);
+      // V73 (F4): mũ+thanh HOA tách theo thanh + bonus O 0,01 (đo tươi
+      // weights-full + matrix NFC: A/E sắc/huyền thật 223/225/224/223/
+      // 222, móc 229/232/232/232/232, ngã 226/229/229/230/232 @200;
+      // O hoa cao hơn A/E đúng +2px mọi weight — stackBaseLetter
+      // được set trước applyMarks cho ký tự gộp sẵn, như stackTotal;
+      // triplet mới giữ hệ số O tại w400–w900 hệt cũ (1,135/1,132/
+      // 1,129/1,126/1,12) nên pin F4-106 'Ồ' w900 không đổi).
+      if (sk === 'circumflex') {
+        const oBonus = stackBaseLetter === 'O' ? 0.01 : 0;
+        // V75 (F4): mũ+ngã HOA [1,13, 1,145, 1,16] → [1,1285, 1,1385,
+        // 1,1585] — thật @200 Ẫ/Ễ 226/228/229/229/230/232 (w300–900):
+        // cũ cho w600 231 vs thật 229 (d=-2); mới đúng hệt w300/400/
+        // 700/900, w500/600 trong ±1; @40 giữ đúng (46/47). O bonus
+        // +0,01 giữ nguyên (Ỗ thật = Ẫ +2px mọi weight).
+        return (tk === 'hook' ? fAt([1.145, 1.16, 1.16], w) : tk === 'tilde' ? fAt([1.1285, 1.1385, 1.1585], w) : fAt([1.115, 1.125, 1.11], w)) + oBonus;
+      }
+      // V75 (F4): breve+móc HOA [1,19, 1,2, 1,25] → [1,18, 1,2, 1,24]
+      // — thật @200 Ẳ 236/240/242/243/245/248: cũ lệch −2 ở w300/w900
+      // (238/250); mới đúng hệt w300/400/500/700/900, w600 trong ±1.
+      if (sk === 'breve') return tk === 'hook' ? fAt([1.18, 1.2, 1.24], w) : tk === 'tilde' ? fAt([1.125, 1.14, 1.18], w) : fAt([1.15, 1.17, 1.185], w);
+      // V75 (F4): sừng HOA — móc [1,02, 1,03, 1,04] → [1,02, 1,03,
+      // 1,05] (thật @200 Ở/Ử 205/207/208/208/209/210: cũ cho w900 208
+      // vs thật 210, d=+2; mới đúng hệt w600/700/900); sắc-huyền
+      // [1,005, 1,01, 1,0] → [0,9935, 1,0055, 0,9885] (thật @200
+      // Ớ/Ờ/Ứ/Ừ 199/201/200/200/199/198: cũ cao hơn đúng 2px ở mọi
+      // weight trừ w400 — đường cong thật rơi nhanh 400→500 rồi
+      // phẳng, triplet cũ nội suy không theo kịp; mới đúng hệt mọi
+      // weight @200 trừ w500 d=−1, @40 trong ±1 — và giữ @40 w400
+      // = 41 (pin F4-117): f400 = 1,0055 cho round(1,0055×40+0,3)
+      // = 41, trong khi 1,005 rơi vào bẫy float V62 (40,4999…→40).
+      // V62 đã hạ w400 −0,01 một lần; lần này hạ tiếp đầu/cuối theo
+      // đường cong 6 weight đo tươi, giữ nguyên w400 của móc (1,03).
+      if (sk === 'horn') return tk === 'hook' ? fAt([1.02, 1.03, 1.05], w) : tk === 'tilde' ? fAt([0.955, 0.965, 0.99], w) : fAt([0.9935, 1.0055, 0.9885], w);
       if (sk === 'ring') return 1.13;
       return 1.03;
     }
-    if (sk === 'circumflex') return tk === 'hook' || tk === 'tilde' ? fAt([0.93, 0.94, 0.94], w) : fAt([0.915, 0.93, 0.91], w);
+    // V73 (F4): mũ+thanh THƯỜNG tách móc/ngã khỏi sắc/huyền (đo tươi
+    // weights-full + matrix NFC @200: sắc/huyền thật 181/183/183/182/
+    // 181/180, móc 187/190/190/190/190/190, ngã 184/186/187/187/188/
+    // 190; cũ gộp móc+ngã [0,93, 0,94, 0,94] làm ấ/ầ/ẩ/ẫ NFC lệch
+    // 2–4px — NFD cùng cụm đo đúng vì đi đường cụm fallback, riêng
+    // NFC gộp sẵn render khác thật).
+    if (sk === 'circumflex') return tk === 'hook' ? fAt([0.935, 0.95, 0.95], w) : tk === 'tilde' ? fAt([0.92, 0.93, 0.95], w) : fAt([0.905, 0.915, 0.90], w);
     if (sk === 'breve') return tk === 'hook' ? fAt([0.97, 0.99, 1.03], w) : tk === 'tilde' ? fAt([0.92, 0.93, 0.97], w) : fAt([0.94, 0.96, 0.975], w);
-    if (sk === 'horn') return tk === 'hook' ? fAt([0.82, 0.83, 0.84], w) : tk === 'tilde' ? fAt([0.745, 0.755, 0.78], w) : fAt([0.795, 0.805, 0.79], w);
+    if (sk === 'horn') return tk === 'hook' ? fAt([0.82, 0.83, 0.84], w) : tk === 'tilde' ? fAt([0.745, 0.755, 0.78], w) : fAt([0.7835, 0.7935, 0.7785], w); // V75 (F4): sừng thường sắc-huyền [0,795, 0,795, 0,79] → [0,7835, 0,7935, 0,7785] — thật @200 ớ/ờ/ứ/ừ 157/159/158/158/157/156: cũ cao hơn 2px ở w300/700/900; mới đúng hệt mọi weight @200, @40 đúng hệt 32 (đối xứng nhánh hoa trên).
     if (sk === 'ring') return 0.9;
     return 0.8;
   };
@@ -1898,9 +3945,13 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
       const below = NFD_BELOW.has(code) && code !== 0x0328 && code !== 0x0327;
       const cedilla = code === 0x0327; // V51 (F4): cedilla tách khỏi chấm dưới
       const ogonek = code === 0x0328; // V50 (F4): ogonek tách riêng, descent 0,20
-      if (ogonek) {
+      if (ogonek && pendingSingleBelow === null) {
         // V53: ogonek gắn vào base e/U (ę/Ų) sâu hơn nhóm còn lại.
         // V54: tách U (Ų) khỏi e (ę) — chỉ w900 khác nhau (0,20 vs 0,195).
+        // V70: KHÔNG đặt khi ogonek này thuộc cụm đơn dấu dưới
+        // Liberation (pendingSingleBelow !== null — vd. NFD e+ogo thật
+        // = Liberation 42px, không phải BVP ę 36px; descent Liberation
+        // do khối pendingSingleBelow lo).
         const prevCh = cps[ci - 1];
         if (prevCh === 'e' || prevCh === 'ę') hasOgonekE = true;
         else if (prevCh === 'U' || prevCh === 'Ų') hasOgonekU = true;
@@ -1916,6 +3967,87 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
       if (sk === 'horn' && prevIsBaseChar && prevToneKind !== null && prevShapeKind === null) {
         ascentFactor = Math.max(prevClusterBase, 0.87);
         prevShapeKind = 'horn';
+        prevIsBaseChar = false;
+        continue;
+      }
+      // V61: sừng là dấu THỨ 2, ngay sau móc rời, trên base trơn HOA O/U
+      // (O/U+U+0309+U+031B → 'Ở'/'Ử' gộp): toneOnly móc hoa 1,05× đã max
+      // khi móc xử lý (210px @200, thật 207), trong khi sừng+móc gộp =
+      // shapeDouble sừng+móc 1,03× (206px, thật 207, d=−1; @40: 42 =
+      // thật). Chỉ kích hoạt khi sừng ngay sau móc (kiểm tra cps), base
+      // trơn O/U, chưa có hình, không stacking; base thường không đổi
+      // (shapeDouble = toneOnly = 0,83×) nên không chạm; cụm fallback
+      // đã skip ở nhánh trên nên không tới đây; thanh khác móc (sắc/
+      // huyền/ngã) không kích hoạt (giữ 202/194 như cũ — đang đúng).
+      if (sk === 'horn' && prevToneKind === 'hook' && prevShapeKind === null && stackShape === null && ci >= 2
+        && (cps[ci - 1]!.codePointAt(0) ?? 0) === 0x0309
+        && (cps[ci - 2] === 'O' || cps[ci - 2] === 'U')) {
+        ascentFactor = Math.max(prevClusterBase, shapeDoubleFactor('horn', true, 'hook', weight));
+        prevShapeKind = 'horn';
+        prevIsBaseChar = false;
+        continue;
+      }
+      // V64: cụm NFD đơn i/I — thay đóng góp class của cả cụm (chấm i +
+      // dấu) bằng hệ số glyph gộp (bảng NFD_SINGLE_II_V64): prevClusterBase
+      // là ascent trước cụm (đã ghi ở ký tự gốc), max() giữ các ký tự
+      // khác cao hơn trong dòng. Dấu này là dấu duy nhất của cụm nên
+      // tiêu thụ rồi xóa; không đi stacking/applyMarks.
+      if (pendingSingleII !== null) {
+        const f64 = pendingSingleII;
+        pendingSingleII = null;
+        ascentFactor = Math.max(prevClusterBase, f64);
+        if (sk) prevShapeKind = sk;
+        if (tone) prevToneKind = tk;
+        prevIsBaseChar = false; // V54: dấu thứ 2 trở đi không còn "ngay sau ký tự gốc"
+        continue;
+      }
+      // V66: cụm NFD đơn a/A/o/O/u/U — cùng cơ chế V64 (bảng
+      // NFD_SINGLE_6_V66): thay đóng góp class của cả cụm bằng hệ số
+      // glyph gộp. Dấu này là dấu duy nhất của cụm nên tiêu thụ rồi
+      // xóa; không đi stacking/applyMarks.
+      if (pendingSingle6 !== null) {
+        const f66 = pendingSingle6;
+        pendingSingle6 = null;
+        ascentFactor = Math.max(prevClusterBase, f66);
+        if (sk) prevShapeKind = sk;
+        if (tone) prevToneKind = tk;
+        prevIsBaseChar = false;
+        continue;
+      }
+      // V74 (F4): cụm NFD hình+chấm dưới gộp được — thay đóng góp
+      // shapeOnly của dấu hình bằng hệ số ký tự gộp (pendingBelowShape,
+      // xem khối lookahead). Chỉ tiêu thụ khi dấu hiện tại là dấu hình;
+      // dấu chấm dưới (đứng trước/sau hình) qua luật thường để giữ cờ
+      // descent như cũ (không consume ở đây — sk null với dấu dưới).
+      if (pendingBelowShape !== null && sk !== null) {
+        const f74 = pendingBelowShape;
+        pendingBelowShape = null;
+        ascentFactor = Math.max(prevClusterBase, f74);
+        if (sk) prevShapeKind = sk;
+        if (tone) prevToneKind = tk;
+        prevIsBaseChar = false; // V54: dấu thứ 2 trở đi không còn "ngay sau ký tự gốc"
+        continue;
+      }
+      // V69: cụm NFD đơn dấu dưới — thay đóng góp class của cả cụm
+      // bằng hệ số Liberation (cơ chế V64/V66). Dấu này là dấu duy
+      // nhất của cụm nên tiêu thụ rồi xóa; KHÔNG đi stacking/applyMarks
+      // (applyMarks sẽ max lại 0,745 cho base hoa, phá hệ số mới).
+      // V70: descent cũng lấy số Liberation (singleBelowDescMax, làm
+      // tròn Math.round) thay cho cờ BVP cũ (chấm dưới 46 / cedilla
+      // 52 / ogonek 34 đều sai); chỉ khi helper trả undefined (tổ hợp
+      // compose BVP) mới đặt cờ cũ như trước.
+      if (pendingSingleBelow !== null) {
+        const f69 = pendingSingleBelow;
+        pendingSingleBelow = null;
+        const f70d = pendingSingleBelowDesc;
+        pendingSingleBelowDesc = null;
+        ascentFactor = Math.max(prevClusterBase, f69);
+        if (f70d !== null) singleBelowDescMax = Math.max(singleBelowDescMax, Math.round(f70d * sizePx));
+        else if (code === 0x0327) hasCedilla = true;
+        else if (code === 0x0328) hasOgonek = true;
+        else hasDotBelow = true;
+        if (sk) prevShapeKind = sk;
+        if (tone) prevToneKind = tk;
         prevIsBaseChar = false;
         continue;
       }
@@ -1993,30 +4125,137 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
           // cụm fallback móc nào đang là max (hookFallbackFactor, dùng
           // cho HOOK_FALLBACK_BOOST_V54 ở cuối hàm).
           let fbFactor: number | undefined;
-          if (info.ascFactor !== undefined) {
+          // V59: mô hình xếp chồng thành phần cho cụm base trơn + 2 dấu
+          // trên ở chế độ compose (xem nfdStackAscFactor) — thắng hệ số
+          // fallback nhóm cũ; chỉ khi base là chữ trơn (NFD dài 1) và
+          // cụm đúng 2 dấu. Cụm này KHÔNG ghi hookFallbackFactor (mô
+          // hình đã khớp @40 trong dung sai, boost móc sẽ làm thừa).
+          const stackFactor = nfd0.length === 1 ? nfdStackAscFactor(baseLetter0, marks) : undefined;
+          // V61: mô hình Liberation cho cụm fallback base trơn + 2 dấu trên
+          // (xem nfdLiberationAscFactor) — thắng hệ số fallback nhóm cũ;
+          // chỉ khi base là chữ trơn (NFD dài 1) và cụm đúng 2 dấu. Cụm này
+          // KHÔNG ghi hookFallbackFactor (mô hình đã khớp, boost móc sẽ
+          // làm thừa — giống quy ước của stackFactor).
+          // CHỈ ở weight 400: mô hình đo trên Liberation Regular; đo thật
+          // @200 w600 cho thấy browser resolve fallback khác hẳn (vd.
+          // a+grave+acute thật 147px thay vì 184px — acute không xếp
+          // chồng), est mới tệ hơn luật cũ theo mean|d| (9,45 vs 7,57)
+          // nên không ngoại suy sang weight khác (xem f4-verdict.md §6).
+          const libFactor = nfd0.length === 1 && weight === 400 ? nfdLiberationAscFactor(baseLetter0, marks, sizePx) : undefined;
+          // V63: mô hình BVP-native cho cụm i/I xếp chồng native (xem
+          // nfdBvpNativeAscFactor) — thắng cả stackFactor/libFactor trên
+          // tập native của nó (46 hàng i/I; held-out split-half 0 xấu cả
+          // 2 chiều). Chỉ khi base trơn + đúng 2 dấu + weight 400; cụm
+          // này KHÔNG ghi hookFallbackFactor (mô hình đã khớp).
+          const bvpFactor = nfd0.length === 1 && weight === 400 ? nfdBvpNativeAscFactor(baseLetter0, marks, sizePx) : undefined;
+          if (bvpFactor !== undefined) {
+            fbFactor = bvpFactor;
+          } else if (stackFactor !== undefined) {
+            fbFactor = stackFactor;
+          } else if (libFactor !== undefined) {
+            fbFactor = libFactor;
+          } else if (info.ascFactor !== undefined) {
             fbFactor = info.ascFactor;
           } else {
-            // Không có dấu trên (vd. 2 dấu dưới): ascent = ascent base trơn.
-            if (baseLetter0 === 't' || ch === 'ţ') fbFactor = fAt([0.665, 0.665, 0.66], weight);
-            else if (baseLetter0 === 'i' || baseLetter0 === 'j' || ch === 'ı') fbFactor = fAt([0.74, 0.755, 0.79], weight);
-            else if (ASCENDERS.includes(baseLetter0) || ASCENDERS.includes(ch)) fbFactor = fAt([0.775, 0.77, 0.79], weight);
-            else if (baseUpper0) fbFactor = 0.745;
-            else if (/\p{L}/u.test(baseLetter0)) fbFactor = 0.54;
+            // V68 (F4): không có dấu trên (vd. 2 dấu dưới) — ascent =
+            // ascent của base NHƯ ĐƯỢC RENDER, không phải ascent hình
+            // học BVP của base trơn. Đo tươi (probe-v68-fbfloor*,
+            // preload đúng weight, 54 base × 3 combo × 6 weight × 2 cỡ
+            // + precomposed/latin-ext + ced/ogo trùng dấu):
+            // - Cụm fallback chỉ có dấu dưới render TOÀN CỤM bằng
+            //   Liberation Sans (realAsc == libAsc trên 1296/1296 hàng
+            //   dot+ogo/dot+ced + 352/352 ced+ced/ogo+ogo/ced+ogo/
+            //   ogo+ced + 96/96 pre+ogo + 96/96 latin-ext+ogo), TRỪ 2
+            //   trường hợp shaper giữ được base BVP (dấu thừa trùng
+            //   dấu đã có trong base): (a) base trơn + toàn dấu chấm
+            //   dưới trùng nhau trên nguyên âm a/e/i/o/u/y (ạ/ẹ/ị/ọ/ụ/ỵ
+            //   compose được) hoặc Đ/đ (có anchor chấm dưới); (b) base
+            //   gộp sẵn chỉ có dấu dưới + dấu thừa toàn trùng 1 dấu
+            //   dưới đã có trong base (vd. 'ạ'+chấm dưới vẫn BVP 108,
+            //   trong khi 'Ạ'+ogo thật 138 = Liberation, không phải
+            //   148 BVP). Mọi trường hợp khác → hệ số = yMax
+            //   Liberation của base (lib-ymax.json, upm 2048): hoa
+            //   phẳng 0,688→0,69, hoa tròn C/G/O/Q/S 0,698→0,70,
+            //   ascender+i/j 0,7246→0,725, t 0,6465→0,65, thấp 540
+            //   0,538→0,54, thấp 530 0,528→0,53. Hệ số đơn phẳng mọi
+            //   weight (real @200/@40 phẳng, chỉ ±1px hinting
+            //   Regular/Bold ở vài base) và khớp cả 2 cỡ trong ±1
+            //   (vd. hoa phẳng: 0,69×200+0,3=138, 0,69×40+0,3=28).
+            // - Nhánh BVP giữ hệ số hình học BVP của base trơn, với 2
+            //   sửa theo yMax đo được: u/y 0,53 (nhóm 530 như V67),
+            //   đ 0,76 (yMax 0,76, không phải triplet ascender).
+            const baseMarks0: number[] = [];
+            for (let k = 1; k < nfd0.length; k++) baseMarks0.push(nfd0.codePointAt(k) ?? 0);
+            const DOT_BELOW = 0x0323;
+            // Vòng lặp thường (không dùng .every — TS 5.5 suy predicate
+            // từ mm === DOT_BELOW rồi hẹp baseMarks0 thành 803[]).
+            let baseAllDot = baseMarks0.length > 0;
+            for (const mm of baseMarks0) if (mm !== DOT_BELOW) { baseAllDot = false; break; }
+            // V72 (F4): điều kiện (b) thu hẹp — chỉ khi mọi dấu trong
+            // base đều là CHẤM dưới (trước đây mọi dấu dưới đều giữ
+            // BVP, sai pre+ced/pre+ogo: Ç/Ş/Ţ/ţ/Ǫ/į thật = libAsc,
+            // nhánh else cho đúng 0,70/0,69/0,65/0,725; đo tươi
+            // probe-v72-task2b: ģ+ced 154/157, ḑ+ced 145, Ḑ/Ņ+ced 138
+            // cũng khớp nhánh else).
+            const bvpStays =
+              (nfd0.length === 1 && marks.length >= 2 && marks.every((mm) => mm === DOT_BELOW)
+                && 'aeiouyAEIOUYĐđ'.includes(baseLetter0))
+              || (nfd0.length > 1 && baseAllDot
+                && marks.length >= 1 && marks.every((mm) => baseMarks0.includes(mm)));
+            if (bvpStays) {
+              // V72 (F4): base gộp sẵn chỉ có chấm dưới + dấu thừa
+              // trùng chấm → đỉnh = đỉnh ký tự gộp (bảng V69 đo tươi:
+              // ḍ/ḷ/ḥ/ḅ/ḳ 0,725, ṭ 0,65, Ẉ/Ẓ 0,69; ṣ/ṇ/ṃ/ṛ KHÔNG có
+              // trong bảng nên vẫn rơi về 0,54 như cũ — thật 109).
+              const f69b = SINGLE_BELOW_PRECOMP_ASC_V69[ch];
+              if (f69b !== undefined) fbFactor = typeof f69b === 'number' ? f69b : interpStepPair(f69b, weight);
+              else if (baseLetter0 === 't' || ch === 'ţ') fbFactor = fAt([0.665, 0.665, 0.66], weight);
+              else if (baseLetter0 === 'i' || baseLetter0 === 'j' || ch === 'ı') fbFactor = fAt([0.74, 0.755, 0.79], weight);
+              else if (baseLetter0 === 'đ') fbFactor = 0.76; // V68: chỉ đ tới được đây (ascender duy nhất trong tập BVP); yMax BVP 0,76
+              else if (baseUpper0) fbFactor = 0.745;
+              else if (baseLetter0 === 'u' || baseLetter0 === 'y') fbFactor = 0.53; // V68: nhóm yMax-530
+              else if (/\p{L}/u.test(baseLetter0)) fbFactor = 0.54;
+            } else {
+              // V68: 'g' + cedilla compose thành 'ģ' (Latvian comma-above
+              // — dấu nằm TRÊN vì descender g chiếm chỗ dưới, đỉnh bước
+              // [0,77, 0,785]: thật 154 @200 w≤500 / 157 w≥600, 32/33 @40)
+              // TRỪ khi ogonek đứng trước cedilla chặn compose (g+ogo+ced
+              // thật 108 = Liberation g thường; dot+ced / ced+dot /
+              // ced+ced / ced+ogo đều tall 154/157). Đo tươi
+              // probe-v68-cedilla (2 weight × 2 cỡ × 5 thứ tự dấu).
+              const cedIdx = marks.indexOf(0x0327);
+              const gCedillaTall = baseLetter0 === 'g' && cedIdx >= 0 && !marks.slice(0, cedIdx).includes(0x0328);
+              if (gCedillaTall) fbFactor = interpStepPair([0.77, 0.785], weight);
+              else if (baseLetter0 === 't' || ch === 'ţ') fbFactor = 0.65;
+              else if (baseLetter0 === 'i' || baseLetter0 === 'j' || ch === 'ı') fbFactor = 0.725;
+              else if (ASCENDERS.includes(baseLetter0) || ASCENDERS.includes(ch)) fbFactor = 0.725;
+              else if (baseUpper0) fbFactor = 'CGOQS'.includes(baseLetter0) || 'CGOQS'.includes(ch) ? 0.70 : 0.69;
+              else if ('uvwxyz'.includes(baseLetter0)) fbFactor = 0.53;
+              else if (/\p{L}/u.test(baseLetter0)) fbFactor = 0.54;
+            }
           }
           if (fbFactor !== undefined) {
             ascentFactor = Math.max(ascentFactor, fbFactor);
-            if (info.hookTone) hookFallbackFactor = Math.max(hookFallbackFactor, fbFactor);
+            if (stackFactor === undefined && libFactor === undefined && bvpFactor === undefined && info.hookTone) hookFallbackFactor = Math.max(hookFallbackFactor, fbFactor);
           }
           if (info.hasBelow) hasFallbackBelow = true;
           if (info.diaBelow) hasFallbackBelowDia = true; // V53: umlaut + chấm dưới → desc ceil(0,23×)
-          if (DESCENDERS.includes(baseLetter0) || DESCENDERS.includes(ch)) hasDescender = true;
+          if (DESCENDERS.includes(baseLetter0) || DESCENDERS.includes(ch)) descenderFactor = Math.max(descenderFactor, descenderFactorFor(baseLetter0, weight) ?? descenderFactorFor(ch, weight) ?? 0);
           if (X_SET.includes(ch)) hasX = true;
+          if (ROUND_BOTTOM_V58.includes(baseLetter0) || ROUND_BOTTOM_V58.includes(ch)) hasRoundBottom = true; // V58: cụm fallback trên base tròn cũng có overshoot 2px @200
           // prev* cho dấu kết hợp đứng riêng sau cụm (sau khoảng trắng):
           // lấy hình/thanh cuối cùng của cụm.
           prevBaseUpper = baseUpper0;
           const allMarks: number[] = [];
           for (let k = 1; k < nfd0.length; k++) allMarks.push(nfd0.codePointAt(k) ?? 0);
           for (const m of marks) allMarks.push(m);
+          // V71 (F4): descent cụm 2+ dấu dưới xếp chồng (Liberation) —
+          // hệ số theo (chữ gốc NFD, toàn bộ dấu dưới, weight); max ở
+          // cuối hàm như singleBelowDescMax. Chỉ khi mọi dấu (base +
+          // thừa) đều là dot/ced/ogo và tổng ≥ 2; cụm có dấu dưới khác
+          // (0331/0330) hoặc dấu trên đi kèm giữ luật cũ.
+          const f71d = nfdDoubleBelowDescFactor(baseLetter0, allMarks, weight);
+          if (f71d !== undefined) doubleBelowDescMax = Math.max(doubleBelowDescMax, Math.round(f71d * sizePx));
           for (const m of allMarks) {
             const sk = shapeKindOf(m);
             if (sk) prevShapeKind = sk;
@@ -2026,13 +4265,68 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
           stackShape = null; stackToneCode = null; stackExtras = 0; stackExtraHook = false; stackBaseLetter = null; stackBaseOnly = 0; // V53: cụm fallback không stacking
           continue;
         }
+        // V64: cụm NFD ĐƠN i/I (base trơn + đúng 1 dấu trên, không
+        // fallback — vòng đi nhánh fallback trên nên không tới đây) —
+        // ghi nhận hệ số glyph gộp để nhánh dấu kết hợp áp thay cho
+        // luật class (xem NFD_SINGLE_II_V64). Chỉ weight 400 (bảng đo
+        // ở w400, như mô hình Liberation/BVP); base gộp sẵn (nfd0 dài
+        // > 1, vd. 'í' + thanh thừa) không phải cụm đơn nên không áp.
+        // V67: i/I GIỮ NGUYÊN w400-only (không chạm pin i/I); chỉ
+        // cụm 6 base mở sang bảng theo weight (xem dưới).
+        if (marks.length === 1) {
+          const nfd0 = ch.normalize('NFD');
+          if (nfd0.length === 1) {
+            const m0 = marks[0]!;
+            if ((nfd0[0] === 'i' || nfd0[0] === 'I') && (NFD_TONE.has(m0) || NFD_SHAPE.has(m0))) {
+              if (weight === 400) pendingSingleII = nfdSingleIIFactor(nfd0[0], m0, sizePx) ?? null;
+            } else if ((nfd0[0] === 'a' || nfd0[0] === 'A' || nfd0[0] === 'o' || nfd0[0] === 'O' || nfd0[0] === 'u' || nfd0[0] === 'U') && (NFD_TONE.has(m0) || NFD_SHAPE.has(m0))) {
+              // V67: cụm NFD ĐƠN a/A/o/O/u/U — bảng theo weight
+              // (NFD_SINGLE_6_BY_WEIGHT_V67: 300/400/500/600/700/900;
+              // weight khác → undefined → luật class cũ).
+              pendingSingle6 = nfdSingle6Factor(nfd0[0], m0, sizePx, weight) ?? null;
+            } else if (NFD_BELOW.has(m0)) {
+              // V69: cụm NFD ĐƠN dấu dưới — hệ số Liberation
+              // (nfdSingleBelowFactor); undefined (tổ hợp compose BVP)
+              // → luật class cũ.
+              pendingSingleBelow = nfdSingleBelowFactor(nfd0[0], m0, weight) ?? null;
+              // V70: descent Liberation cùng cụm (nfdSingleBelowDesc-
+              // Factor); undefined → giữ cờ descent BVP cũ.
+              pendingSingleBelowDesc = nfdSingleBelowDescFactor(nfd0[0], m0, weight) ?? null;
+            }
+          }
+        }
+        // V74 (F4): cụm NFD base trơn + đúng 2 dấu (1 hình + 1 chấm
+        // dưới U+0323, không thanh) gộp được thành ký tự gộp sẵn —
+        // đỉnh thật = đỉnh ký tự gộp (BELOW_SHAPE_ASC_V74, đo tươi
+        // probe-v74-task2: NFD a+circ+dot khớp hệt precomp ậ 155/157,
+        // cả 2 thứ tự dấu). Chỉ khi classifyNfdCluster báo plain (đã
+        // compose được 1 ký tự) và (base, hình) có trong bảng; cụm
+        // không gộp được (e+breve+dot, u+mũ+dot render Liberation)
+        // rơi về fallback ở trên nên không tới đây. Dấu hình tiêu thụ
+        // pending ở nhánh dấu kết hợp; dấu chấm dưới qua luật thường.
+        if (marks.length === 2 && info.kind === 'plain') {
+          const nfd0 = ch.normalize('NFD');
+          if (nfd0.length === 1) {
+            const hasDot = marks.includes(0x0323);
+            const shapeMark = marks.find((m) => NFD_SHAPE.has(m));
+            const hasTone = marks.some((m) => NFD_TONE.has(m));
+            if (hasDot && shapeMark !== undefined && !hasTone) {
+              pendingBelowShape = belowShapeAscFactor(nfd0[0] ?? '', shapeKindOf(shapeMark), weight) ?? null;
+            }
+          }
+        }
       }
     }
     // ø/Ø và ký tự đặc biệt: hệ số riêng đo thật (xem ASCENT_SPECIAL).
     // V52 (F4): ø [0,6, 0,6, 0,6] → [0,58, 0,58, 0,58]; Ø 0,7656 →
     // 0,761 (coordinate descent 11.805 rows, c=0,3).
+    // V69 (F4): ø [0,58, 0,58, 0,57] — yMax BVP giảm theo weight
+    // (fontTools 0,579→0,567; đo tươi probe-v69-ostroke-mid, 7 cỡ ×
+    // 6 weight: thật @200 = 116/115/114 ở w300/w400–600/w700–900;
+    // 0,58 phẳng cũ xấu 4/84 — w700/w900 @200 d=−2, w900 @80/@160
+    // d=−2; [0,58, 0,58, 0,57] → 0 xấu, max|d| = 1 ở cả 7 cỡ).
     if (ch === 'ø') {
-      ascentFactor = Math.max(ascentFactor, fAt([0.58, 0.58, 0.58], weight));
+      ascentFactor = Math.max(ascentFactor, fAt([0.58, 0.58, 0.57], weight));
       hasSlashO = true;
     } else if (ch === 'Ø') {
       ascentFactor = Math.max(ascentFactor, fAt([0.761, 0.761, 0.761], weight));
@@ -2052,10 +4346,22 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
     // GIỮ V51 [0,775, 0,77, 0,79] — descent đề xuất [0,755, 0,75, 0,77]
     // nhưng gain ≈ 0 (mean không đổi, bad1 −4) và phá 2 ca HEIGHT −1px
     // ('đ', 'hello world'), nên revert (screen-v52d).
+    // V68 (F4): triplet V51 SAI trên chữ trơn đo trực tiếp — fontTools
+    // yMax BVP: b/d/h/k/l/đ 0,76 phang, f 0,77 phang (mọi weight);
+    // probe preload đúng (scratch/plain-asc-v68.json, 7 cỡ × 6 weight):
+    // b/d/h/k/l/đ thật 152 @200 phang mọi weight (triplet ước 154–158,
+    // xấu 25–26/42 mỗi chữ, d=−2..−6), f thật 154–155 (xấu 7/42 ở
+    // w700/900); hệ số phẳng 0,76/0,77 → 0 xấu, max|d| = 1 ở cả 7 cỡ.
+    // V52 đo đúng 0,76× nhưng giữ triplet V51 — nay sửa theo số đo.
+    // 'ł'/'þ' chưa đo riêng, giữ cùng nhóm 0,76 (cùng chiều cao ascender).
     // Số (đo 0,75×) cao hơn chữ thấp x-height (0,54×).
+    // V65: mốc trước nhánh ascender chữ gốc — để thay toàn bộ đóng góp
+    // của ký tự gộp sẵn đơn i/I (xem khối V65 sau precompAsc).
+    const beforeChar = ascentFactor;
     if (base === 't' || ch === 'ţ') ascentFactor = Math.max(ascentFactor, fAt([0.665, 0.665, 0.66], weight));
     else if (base === 'i' || base === 'j' || ch === 'ı') ascentFactor = Math.max(ascentFactor, fAt([0.74, 0.755, 0.79], weight));
-    else if (ASCENDERS.includes(base) || ASCENDERS.includes(ch)) ascentFactor = Math.max(ascentFactor, fAt([0.775, 0.77, 0.79], weight));
+    else if (base === 'f') ascentFactor = Math.max(ascentFactor, 0.77);
+    else if (ASCENDERS.includes(base) || ASCENDERS.includes(ch)) ascentFactor = Math.max(ascentFactor, 0.76);
     else if (ch >= '0' && ch <= '9') ascentFactor = Math.max(ascentFactor, 0.75);
     let tone = false;
     let shape = false;
@@ -2076,7 +4382,24 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
     const precompDesc = DESC_PRECOMPOSED_MULTI_V55[ch];
     if (precompDesc !== undefined) {
       below = false; cedilla = false; ogonek = false;
-      precompDescMax = Math.max(precompDescMax, Math.round(precompDesc * sizePx));
+      // V57: hệ số nặng (w≥600) cho 6 ký tự dấu dưới (xem
+      // DESC_PRECOMPOSED_MULTI_HEAVY_V57) — nhẹ giữ nguyên nên w400
+      // byte-identical.
+      const heavyDesc = DESC_PRECOMPOSED_MULTI_HEAVY_V57[ch];
+      const descFactor = heavyDesc !== undefined ? interpStepPair([precompDesc, heavyDesc], weight) : precompDesc;
+      precompDescMax = Math.max(precompDescMax, Math.round(descFactor * sizePx));
+    }
+    // V70 (F4): ký tự gộp sẵn dấu dưới render Liberation
+    // (SINGLE_BELOW_PRECOMP_DESC_V70, 38 ký tự) — descent = độ sâu
+    // Liberation theo chữ gốc NFD (nfdSingleBelowDescFactor), làm tròn
+    // Math.round như V55; KHÔNG bật cờ chấm dưới/cedilla/ogonek
+    // thường (ceil BVP 46/52/34 sai). Ký tự gộp sẵn dấu dưới khác
+    // (ç/ş/ţ/ą/ę/į/ų…) render BVP nên giữ luật cũ.
+    if (nfd.length === 2 && SINGLE_BELOW_PRECOMP_DESC_V70.has(ch)) {
+      below = false; cedilla = false; ogonek = false;
+      const m70 = nfd.codePointAt(1) ?? 0;
+      const f70 = nfdSingleBelowDescFactor(base, m70, weight);
+      if (f70 !== undefined) precompDescMax = Math.max(precompDescMax, Math.round(f70 * sizePx));
     }
     // V53: ogonek trên base e/U (ę/Ų) sâu hơn nhóm còn lại; trạng thái
     // stacking chỉ đặt khi base gộp sẵn có cả hình + thanh (mũ/breve/sừng).
@@ -2099,6 +4422,17 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
     const isLowLetter = !tone && !shape && !baseUpper && /\p{L}/u.test(base);
     const beforeMarks = ascentFactor; // V53: để áp lại special sau applyMarks
     applyMarks(baseUpper, shapeKind, tone, shape, below, cedilla, ogonek, toneKind, isLowLetter, weight);
+    // V74 (F4): ký tự gộp sẵn hình+chấm dưới (không thanh) — thay đóng
+    // góp shapeOnly của chính ký tự này bằng hệ số đo tươi
+    // (BELOW_SHAPE_ASC_V74). Chỉ khi chấm dưới là U+0323 trong NFD của
+    // chính ký tự (không phải cedilla/ogonek — chúng không đặt below;
+    // cũng không có ký tự nào hình+macron-below/tilde-below trong
+    // sweep) và không có thanh. max(beforeMarks, f) giữ đỉnh các ký tự
+    // trước đó trong dòng như khối special/V55 bên dưới.
+    if (shape && !tone && nfd.includes('\u0323')) {
+      const bsf = belowShapeAscFactor(base, shapeKind, weight);
+      if (bsf !== undefined) ascentFactor = Math.max(beforeMarks, bsf);
+    }
     // V53: special đo thật (ASCENT_SPECIAL) thắng hệ số class — vd. 'š'
     // class caron thường 0,77× > special 0,745× nên max() thường bị class
     // đè (š @120 est 93 vs thật 89); áp lại special sau applyMarks để
@@ -2127,12 +4461,71 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
     // tự này (beforeMarks giữ phần các ký tự trước + ascender chữ gốc).
     const precompAsc = ASCENT_PRECOMPOSED_MULTI_V55[ch];
     if (precompAsc !== undefined) {
-      ascentFactor = Math.max(beforeMarks, precompAsc);
-      if (TABLE_SNAP_CHARS_V56.has(ch)) snapBoostFactor = Math.max(snapBoostFactor, precompAsc);
+      // V57: hệ số theo weight — triplet (Ṻ/ṻ tăng đều) hoặc cặp bước
+      // nhẹ/nặng (nhảy ở ngưỡng 500/600); nhẹ = đúng giá trị V55 nên
+      // w≤500 byte-identical. Ghi nhận hệ số đã điều chỉnh cho snap
+      // boost (chỉ khi ký tự này thuộc TABLE_SNAP_CHARS_V56).
+      let v = precompAsc;
+      const trip = ASCENT_PRECOMPOSED_MULTI_TRIPLET_V57[ch];
+      if (trip) v = interpWidthTriplet(trip, weight);
+      else {
+        const heavyAsc = ASCENT_PRECOMPOSED_MULTI_HEAVY_V57[ch];
+        if (heavyAsc !== undefined) v = interpStepPair([precompAsc, heavyAsc], weight);
+      }
+      ascentFactor = Math.max(beforeMarks, v);
+      if (TABLE_SNAP_CHARS_V56.has(ch)) snapBoostFactor = Math.max(snapBoostFactor, v);
+    }
+    // V65: ký tự gộp sẵn ĐƠN i/I ('í'/'ī'/'Ĭ'…) — dấu THAY chấm i/I
+    // (glyph gộp) nên đỉnh = đỉnh glyph gộp, không phải max(chấm i
+    // 0,755×, luật class) như trước (vd. 'Ĭ' thật 175, est cũ 194;
+    // 'ī' thật 140, est cũ 151; 'Ǐ' thật 176, est cũ 195). Áp cùng
+    // bảng NFD_SINGLE_II_V64 qua nfdSingleIIFactorPrecomp (trừ İ
+    // dùng giá trị BVP — xem helper). Chỉ base trơn i/I + đúng 1 dấu
+    // trên (NFD dài 2, không dấu dưới — dấu dưới/kép không có trong
+    // bảng nên factor undefined → không đổi), weight 400 (bảng đo ở
+    // w400, như đường NFD V64). beforeChar (trước nhánh ascender)
+    // thay TOÀN BỘ đóng góp của ký tự — dùng beforeMarks sẽ giữ
+    // 0,755× của chấm i và không sửa được gì. Vòng không có trong
+    // bảng nên i/I+vòng giữ luật cũ (F4-120 pin không đổi).
+    if (weight === 400 && nfd.length === 2 && (base === 'i' || base === 'I')) {
+      const m65 = nfd.codePointAt(1) ?? 0;
+      const f65 = nfdSingleIIFactorPrecomp(base, m65, sizePx);
+      if (f65 !== undefined) ascentFactor = Math.max(beforeChar, f65);
+    }
+    // V66: ký tự gộp sẵn ĐƠN a/A/o/O/u/U — cùng cơ chế V65: dấu thay
+    // hình gốc (glyph gộp) nên đỉnh = đỉnh glyph gộp, không phải
+    // max(hình gốc, luật class) (vd. 'Ă' thật 192, est cũ 194; 'Ư'
+    // thật 169, est cũ 194; 'ơ' thật 129, est cũ 151). Áp bảng
+    // NFD_SINGLE_6_V66 qua nfdSingle6FactorPrecomp — 8 ô NFD≠NFC
+    // dùng giá trị glyph NFC BVP (xem helper), 64 ô còn lại NFD==NFC
+    // nên dùng chung bảng. Chỉ base trơn a/A/o/O/u/U + đúng 1 dấu
+    // trên (NFD dài 2, không dấu dưới). V67: bảng theo weight
+    // (NFD_SINGLE_6_PRECOMP_BY_WEIGHT_V67; weight ngoài 6 mức đã đo
+    // → factor undefined → luật cũ). beforeChar thay
+    // TOÀN BỘ đóng góp của ký tự (như V65).
+    if (nfd.length === 2 && (base === 'a' || base === 'A' || base === 'o' || base === 'O' || base === 'u' || base === 'U')) {
+      const m66 = nfd.codePointAt(1) ?? 0;
+      const f66 = nfdSingle6FactorPrecomp(base, m66, sizePx, weight);
+      if (f66 !== undefined) ascentFactor = Math.max(beforeChar, f66);
+    }
+    // V69 (F4): ký tự gộp sẵn dấu dưới render Liberation (đo tươi
+    // probe-v69-cedilla-all + probe-v69-cedilla-supp, 12/12 hàng
+    // real==lib mỗi ký tự) — đỉnh = yMax Liberation của chữ gốc
+    // (SINGLE_BELOW_PRECOMP_ASC_V69; 'ģ' bước [0,77, 0,785] như ngoại
+    // lệ floor V68). Chỉ các ký tự đã đo trong bảng; ký tự gộp sẵn
+    // dấu dưới khác (ç/Ç/ą/ę/į/ş/ţ/Ų…) render BVP nên giữ luật cũ.
+    // beforeChar thay TOÀN BỘ đóng góp của ký tự (như V65/V66).
+    if (nfd.length === 2) {
+      const f69pre = SINGLE_BELOW_PRECOMP_ASC_V69[ch];
+      if (f69pre !== undefined) {
+        const v69 = typeof f69pre === 'number' ? f69pre : interpStepPair(f69pre, weight);
+        ascentFactor = Math.max(beforeChar, v69);
+      }
     }
     // Descender — kiểm tra cả chữ gốc NFD lẫn chữ gộp ('þ' atomic).
-    if (DESCENDERS.includes(base) || DESCENDERS.includes(ch)) hasDescender = true;
+    if (DESCENDERS.includes(base) || DESCENDERS.includes(ch)) descenderFactor = Math.max(descenderFactor, descenderFactorFor(base, weight) ?? descenderFactorFor(ch, weight) ?? 0);
     if (X_SET.includes(ch)) hasX = true;
+    if (ROUND_BOTTOM_V58.includes(base) || ROUND_BOTTOM_V58.includes(ch)) hasRoundBottom = true; // V58: overshoot đáy tròn (kiểm tra cả base NFD)
     prevBaseUpper = baseUpper;
     prevShapeKind = shapeKind;
     prevToneKind = toneKind;
@@ -2160,15 +4553,24 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
   let hasDescFlag = false; // có thành phần descent từ chữ/dấu (khác dấu câu)
   if (hasDotBelow) { descent = Math.max(descent, Math.ceil(interpWidthTriplet([0.215, 0.227, 0.26], weight) * sizePx)); hasDescFlag = true; }
   if (hasCedilla) { descent = Math.max(descent, Math.ceil(interpWidthTriplet([0.255, 0.26, 0.26], weight) * sizePx)); hasDescFlag = true; }
+  // V70 (F4): descent Liberation của cụm đơn dấu dưới (đã làm tròn
+  // Math.round trong khối pending/precomp — max như các thành phần
+  // khác; không qua ceil BVP).
+  if (singleBelowDescMax > 0) { descent = Math.max(descent, singleBelowDescMax); hasDescFlag = true; }
+  // V71 (F4): descent Liberation của cụm 2+ dấu dưới xếp chồng (đã
+  // làm tròn Math.round trong nhánh fallback — max như các thành phần
+  // khác; không qua ceil BVP).
+  if (doubleBelowDescMax > 0) { descent = Math.max(descent, doubleBelowDescMax); hasDescFlag = true; }
   if (hasFallbackBelow) { descent = Math.max(descent, Math.round(0.15 * sizePx)); hasDescFlag = true; }
   if (hasFallbackBelowDia) { descent = Math.max(descent, Math.ceil(0.23 * sizePx)); hasDescFlag = true; }
   if (hasOgonekU) { descent = Math.max(descent, Math.ceil(interpWidthTriplet([0.17, 0.18, 0.2], weight) * sizePx)); hasDescFlag = true; }
   else if (hasOgonekE) { descent = Math.max(descent, Math.ceil(interpWidthTriplet([0.17, 0.18, 0.195], weight) * sizePx)); hasDescFlag = true; }
   else if (hasOgonek) { descent = Math.max(descent, Math.ceil(interpWidthTriplet([0.165, 0.17, 0.195], weight) * sizePx)); hasDescFlag = true; }
-  if (hasDescender) { descent = Math.max(descent, Math.round(interpWidthTriplet([0.21, 0.21, 0.215], weight) * sizePx)); hasDescFlag = true; }
+  if (descenderFactor > 0) { descent = Math.max(descent, Math.round(descenderFactor * sizePx)); hasDescFlag = true; }
   if (hasSlashO) { descent = Math.max(descent, Math.round(interpWidthTriplet([0.05, 0.05, 0.04], weight) * sizePx)); hasDescFlag = true; }
   if (hasSlashCapO) { descent = Math.max(descent, Math.round(0.025 * sizePx)); hasDescFlag = true; }
   if (hasX) { descent = Math.max(descent, Math.max(1, Math.round(0.01 * sizePx))); hasDescFlag = true; }
+  if (hasRoundBottom) { descent = Math.max(descent, Math.round(0.01 * sizePx)); hasDescFlag = true; } // V58: overshoot đáy tròn (không sàn 1px — ở ≤40px thật = 0)
   if (precompDescMax > 0) { descent = Math.max(descent, precompDescMax); hasDescFlag = true; }
   if (punctDescMax > -Infinity) {
     if (hasNonPunct || hasDescFlag) descent = Math.max(descent, punctDescMax);
@@ -2199,8 +4601,9 @@ export function estimateTextMetrics(text: string, sizePx: number, boldOrWeight: 
   // thức hookFallbackFactor === ascentFactor nghĩa là cụm móc đang
   // (đồng) giữ đỉnh dòng — nếu có ký tự khác cao hơn thì không cộng.
   const hookBoost = hookFallbackFactor > 0 && hookFallbackFactor >= ascentFactor && sizePx <= 40 ? HOOK_FALLBACK_BOOST_V54 : 0;
-  // V56: ký tự snap bảng V55 ('Ǭ'/'Ǚ') là max của dòng và cỡ trong cửa
-  // 35–42px → cộng TABLE_SNAP_BOOST_V56 (hinting snap, xem hằng số trên).
+  // V56: ký tự snap bảng V55 ('Ǭ'/'Ǚ'; V57 thêm 'Ṏ'/'Ṥ'/'Ṧ') là max
+  // của dòng và cỡ trong cửa 35–42px → cộng TABLE_SNAP_BOOST_V56
+  // (hinting snap, xem hằng số trên).
   // Đẳng thức snapBoostFactor === ascentFactor nghĩa là ký tự snap đang
   // (đồng) giữ đỉnh dòng — nếu có ký tự khác cao hơn thì không cộng.
   const snapBoost = snapBoostFactor > 0 && snapBoostFactor >= ascentFactor && sizePx >= 35 && sizePx <= 42 ? TABLE_SNAP_BOOST_V56 : 0;

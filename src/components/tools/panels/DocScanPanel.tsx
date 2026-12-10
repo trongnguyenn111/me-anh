@@ -63,7 +63,7 @@ function buildScanCanvas(
   return out;
 }
 
-export default function DocScanPanel({ state, patch, renderer }: PanelProps) {
+export default function DocScanPanel({ state, patch, begin, end, renderer }: PanelProps) {
   const docscan = state.docscan;
   const [source, setSource] = useState<HTMLCanvasElement | null>(null);
   const [corners, setCorners] = useState<PerspectiveCorners | null>(docscan.corners);
@@ -95,7 +95,10 @@ export default function DocScanPanel({ state, patch, renderer }: PanelProps) {
       if (found) {
         setCorners(found);
         setDetected(true);
+        // VÒNG 76 (feat): tự phát hiện góc khi mở panel cũng để lại 1 mục undo.
+        begin();
         patch({ docscan: { ...docscan, corners: found } });
+        end();
         setMsg('Đã tự phát hiện 4 góc tài liệu — kéo tay để chỉnh lại nếu lệch.');
       } else {
         setCorners(DEFAULT_CORNERS);
@@ -202,6 +205,8 @@ export default function DocScanPanel({ state, patch, renderer }: PanelProps) {
     });
     if (best !== null && bestD <= 18) {
       dragKey.current = best;
+      // VÒNG 76 (feat): bắt đầu kéo góc — snapshot để thả tay commit 1 mục undo.
+      begin();
       (e.target as HTMLElement).setPointerCapture(e.pointerId);
     }
   };
@@ -225,6 +230,9 @@ export default function DocScanPanel({ state, patch, renderer }: PanelProps) {
       setPreviewKey((k) => k + 1);
     }
     dragKey.current = null;
+    // VÒNG 76 (feat): thả tay (kể cả pointercancel — đã gắn chung handler)
+    // thì commit 1 mục undo cho lần kéo góc; không kéo thì end() tự bỏ qua.
+    end();
   };
 
   const handleExport = async () => {
@@ -265,7 +273,12 @@ export default function DocScanPanel({ state, patch, renderer }: PanelProps) {
         <button
           type="button"
           className="rounded-full bg-pink-500 px-3 py-1.5 text-[11px] font-semibold text-white"
-          onClick={runDetect}
+          onClick={() => {
+            // VÒNG 76 (feat): tự phát hiện lại góc là 1 thay đổi rời — 1 mục undo.
+            begin();
+            runDetect();
+            end();
+          }}
           disabled={!source}
         >
           Tự phát hiện góc
@@ -274,9 +287,12 @@ export default function DocScanPanel({ state, patch, renderer }: PanelProps) {
           type="button"
           className="rounded-full bg-pink-50 px-3 py-1.5 text-[11px] font-semibold text-pink-600"
           onClick={() => {
+            // VÒNG 76 (feat): đặt lại góc là 1 thay đổi rời — 1 mục undo.
+            begin();
             setCorners(DEFAULT_CORNERS);
             setDetected(false);
             patch({ docscan: { ...docscan, corners: DEFAULT_CORNERS } });
+            end();
             setMsg('Đã đặt lại 4 góc về toàn khung ảnh — kéo tay để chỉnh.');
             setPreviewKey((k) => k + 1);
           }}

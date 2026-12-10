@@ -24,7 +24,12 @@ export default function DefogPanel({ state, patch, begin, end }: PanelProps) {
           className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${
             df.on ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
           }`}
-          onClick={() => update({ on: !df.on })}
+          onClick={() => {
+            // VÒNG 76 (feat): bật/tắt khử sương là 1 thay đổi rời — 1 mục undo.
+            begin();
+            update({ on: !df.on });
+            end();
+          }}
         >
           {df.on ? 'Đang bật' : 'Đã tắt'}
         </button>

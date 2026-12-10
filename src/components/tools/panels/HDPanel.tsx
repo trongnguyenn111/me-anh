@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 import { DIFFUSION_PROMPTS, requestDiffusion } from '../../../lib/api';
 import {
   hdOutputSize,
@@ -23,6 +24,8 @@ export default function HDPanel({
   renderer,
   getPreviewCanvas,
 }: PanelProps) {
+  // VÒNG 76 (feat): undo cho 2 thanh trượt (tăng nét / khử nhiễu).
+  const undo = useSliderUndo(begin, end);
   const targetSize = hdOutputSize(
     renderer.baseW,
     renderer.baseH,
@@ -177,14 +180,17 @@ export default function HDPanel({
               className={`rounded-full bg-pink-50 px-3 py-1.5 text-[11px] font-semibold text-pink-600 ${
                 selected ? 'bg-pink-500 text-white' : ''
               }`}
-              onClick={() =>
+              onClick={() => {
+                // VÒNG 76 (feat): chọn hệ số là 1 thay đổi rời — 1 mục undo.
+                begin();
                 patch({
                   hd: {
                     ...state.hd,
                     factor,
                   },
-                })
-              }
+                });
+                end();
+              }}
             >
               {factor === 1 ? '1x (chỉ tăng nét)' : `${factor}x`}
             </button>
@@ -209,15 +215,20 @@ export default function HDPanel({
         value={state.hd.sharpen * 100}
         aria-label="Tăng nét (unsharp)"
         onChange={(event) =>
-          patch({
-            hd: {
-              ...state.hd,
-              sharpen: Number(event.target.value) / 100,
-            },
-          })
+          undo.change(() =>
+            patch({
+              hd: {
+                ...state.hd,
+                sharpen: Number(event.target.value) / 100,
+              },
+            }),
+          )
         }
-        onPointerDown={begin}
-        onPointerUp={end}
+        onPointerDown={undo.onPointerDown}
+        onPointerUp={undo.onPointerUp}
+        onPointerCancel={undo.onPointerCancel}
+        onLostPointerCapture={undo.onLostPointerCapture}
+        onBlur={undo.onBlur}
       />
 
       <label className="mb-1 mt-2 block text-[11px] font-semibold uppercase tracking-wide text-text-dark/70">
@@ -232,15 +243,20 @@ export default function HDPanel({
         value={state.hd.denoise * 100}
         aria-label="Khử nhiễu"
         onChange={(event) =>
-          patch({
-            hd: {
-              ...state.hd,
-              denoise: Number(event.target.value) / 100,
-            },
-          })
+          undo.change(() =>
+            patch({
+              hd: {
+                ...state.hd,
+                denoise: Number(event.target.value) / 100,
+              },
+            }),
+          )
         }
-        onPointerDown={begin}
-        onPointerUp={end}
+        onPointerDown={undo.onPointerDown}
+        onPointerUp={undo.onPointerUp}
+        onPointerCancel={undo.onPointerCancel}
+        onLostPointerCapture={undo.onLostPointerCapture}
+        onBlur={undo.onBlur}
       />
 
       <button

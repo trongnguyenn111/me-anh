@@ -1436,20 +1436,53 @@ export function drawSpotHeal(
     const cx = spot.x * w;
     const cy = spot.y * h;
     const r = Math.max(4, spot.r * minSide);
-    // chọn hướng lấy da sạch nhất trong 4 hướng
-    let bestSx = cx;
-    let bestSy = cy - r * 2.1;
-    let bestScore = -1;
+    // V76 feat2 (NV2-mở rộng): nốt đỏ đậm cũ còn vết hồng nhạt vì 3 chỗ
+    // (1) mẫu lấy ở 2,1r, mép miếng ghép chỉ cách tâm nốt 1,1r nên
+    // dễ dính quầng đỏ quanh nốt; (2) chấm chỉ theo phương sai độ sáng
+    // nên miếng da đỏ sậm mà đều vẫn được chọn; (3) lõi đục chỉ 0,45r,
+    // vành nốt trong 0,45r–r chỉ được phủ mờ 1 lần; (4) mép mềm dừng ở r
+    // nên nốt to hơn cọ còn nguyên vành ngoài. Sửa: lấy mẫu xa hơn
+    // (3,0r, mép miếng ghép vẫn ngoài quầng đỏ), chấm thêm khoảng cách
+    // màu tới da xung quanh (vành quanh nốt), lõi đục 0,7r, dán thêm
+    // lượt 2 từ hướng tốt thứ 2, và mép mềm trải tới 1,5r để làm mờ cả
+    // vành ngoài của nốt to hơn cọ. Không đổi bán kính cọ — nốt to
+    // hơn cọ vẫn cần tăng "Cỡ cọ" (vòng trắng hiện đúng cỡ cọ).
+    // Màu da tham chiếu: trung bình vành quanh nốt (bán kính 2,0r, 8 điểm).
+    let refR = 0;
+    let refG = 0;
+    let refB = 0;
+    let refN = 0;
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      const rx = Math.round(cx + Math.cos(a) * r * 2.0);
+      const ry = Math.round(cy + Math.sin(a) * r * 2.0);
+      if (rx < 1 || ry < 1 || rx >= w - 1 || ry >= h - 1) continue;
+      const px = sctx.getImageData(rx - 1, ry - 1, 3, 3).data;
+      for (let i = 0; i < px.length; i += 4) {
+        refR += px[i];
+        refG += px[i + 1];
+        refB += px[i + 2];
+        refN++;
+      }
+    }
+    if (refN > 0) {
+      refR /= refN;
+      refG /= refN;
+      refB /= refN;
+    }
+    // chọn 2 hướng lấy da sạch nhất trong 4 hướng (điểm cao = đều + gần màu da quanh nốt)
     const dirs: [number, number][] = [
       [0, -1],
       [0, 1],
       [-1, 0],
       [1, 0],
     ];
+    const scored: { sx: number; sy: number; score: number }[] = [];
     for (const [dx, dy] of dirs) {
-      const sx = cx + dx * r * 2.1;
-      const sy = cy + dy * r * 2.1;
-      if (sx - r < 0 || sy - r < 0 || sx + r > w || sy + r > h) continue;
+      const sx = cx + dx * r * 3.0;
+      const sy = cy + dy * r * 3.0;
+      // miếng ghép rộng 3r nên mép gần nốt nhất vẫn cách tâm 1,5r (ngoài quầng đỏ)
+      if (sx - r * 1.5 < 0 || sy - r * 1.5 < 0 || sx + r * 1.5 > w || sy + r * 1.5 > h) continue;
       const px = sctx.getImageData(
         Math.round(sx - r / 2),
         Math.round(sy - r / 2),
@@ -1458,37 +1491,55 @@ export function drawSpotHeal(
       ).data;
       let sum = 0;
       let sum2 = 0;
+      let mr = 0;
+      let mg = 0;
+      let mb = 0;
       const n = px.length / 4;
       for (let i = 0; i < px.length; i += 4) {
         const l = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
         sum += l;
         sum2 += l * l;
+        mr += px[i];
+        mg += px[i + 1];
+        mb += px[i + 2];
       }
       const mean = sum / n;
       const variance = Math.max(0, sum2 / n - mean * mean);
-      const score = 1000 - variance; // càng đều càng tốt
-      if (score > bestScore) {
-        bestScore = score;
-        bestSx = sx;
-        bestSy = sy;
-      }
+      const colorDist =
+        refN > 0
+          ? Math.hypot(mr / n - refR, mg / n - refG, mb / n - refB)
+          : 0;
+      const score = 1000 - variance - 2 * colorDist; // càng đều + càng gần màu da quanh nốt càng tốt
+      scored.push({ sx, sy, score });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    const picks = scored.slice(0, 2);
+    if (!picks.length) {
+      // không hướng nào vừa khung: giữ hành vi cũ (lấy phía trên)
+      picks.push({ sx: cx, sy: cy - r * 3.0, score: 0 });
     }
 
-    const patch = document.createElement('canvas');
-    const size = Math.ceil(r * 2);
-    patch.width = size;
-    patch.height = size;
-    const pctx = patch.getContext('2d');
-    if (!pctx) continue;
-    pctx.drawImage(src, bestSx - r, bestSy - r, r * 2, r * 2, 0, 0, size, size);
-    // mép mềm
-    const grad = pctx.createRadialGradient(r, r, r * 0.45, r, r, r);
-    grad.addColorStop(0, 'rgba(0,0,0,1)');
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    pctx.globalCompositeOperation = 'destination-in';
-    pctx.fillStyle = grad;
-    pctx.fillRect(0, 0, size, size);
-    ctx.drawImage(patch, cx - r, cy - r);
+    for (const pick of picks) {
+      const patch = document.createElement('canvas');
+      // miếng ghép rộng 3r (gấp 1,5 lần cọ): lõi phủ kín tới r, mép mềm
+      // trải tới 1,5r để làm mờ cả vành ngoài của nốt to hơn cọ; phần
+      // ngoài cọ chỉ là alpha thấp nên da lành xung quanh không bị mờ hẳn.
+      const pr = r * 1.5;
+      const size = Math.ceil(pr * 2);
+      patch.width = size;
+      patch.height = size;
+      const pctx = patch.getContext('2d');
+      if (!pctx) continue;
+      pctx.drawImage(src, pick.sx - pr, pick.sy - pr, pr * 2, pr * 2, 0, 0, size, size);
+      // mép mềm, lõi đục rộng hơn (0,7r thay vì 0,45r) để phủ kín nốt
+      const grad = pctx.createRadialGradient(pr, pr, r * 0.7, pr, pr, pr);
+      grad.addColorStop(0, 'rgba(0,0,0,1)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      pctx.globalCompositeOperation = 'destination-in';
+      pctx.fillStyle = grad;
+      pctx.fillRect(0, 0, size, size);
+      ctx.drawImage(patch, cx - pr, cy - pr);
+    }
   }
 }
 

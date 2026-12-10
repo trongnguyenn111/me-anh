@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 import {
   FILTERS,
   listFiltersByGroup,
@@ -17,8 +18,12 @@ const GROUPS: GroupOption[] = [
 export default function FilterPanel({
   state,
   patch,
+  begin,
+  end,
   filterThumbs,
 }: PanelProps) {
+  // VÒNG 76 (feat): undo cho chọn filter + thanh cường độ.
+  const undo = useSliderUndo(begin, end);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<GroupOption>('Tất cả');
 
@@ -74,7 +79,11 @@ export default function FilterPanel({
               <button
                 key={f.id}
                 type="button"
-                onClick={() => patch({ filter: f.id })}
+                onClick={() => {
+                  begin();
+                  patch({ filter: f.id });
+                  end();
+                }}
                 className="shrink-0 text-center"
               >
                 <span
@@ -117,7 +126,12 @@ export default function FilterPanel({
           step={0.01}
           value={state.filterStrength}
           style={{ ['--pct' as string]: `${state.filterStrength * 100}%` }}
-          onChange={(e) => patch({ filterStrength: Number(e.target.value) })}
+          onPointerDown={undo.onPointerDown}
+          onPointerUp={undo.onPointerUp}
+          onPointerCancel={undo.onPointerCancel}
+          onLostPointerCapture={undo.onLostPointerCapture}
+          onBlur={undo.onBlur}
+          onChange={(e) => undo.change(() => patch({ filterStrength: Number(e.target.value) }))}
         />
       </div>
 

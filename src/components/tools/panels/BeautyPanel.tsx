@@ -1,4 +1,5 @@
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 
 type SliderProps = {
   label: string;
@@ -23,6 +24,9 @@ function Slider({
   step = 0.01,
   format = (current) => Math.round(current * 100),
 }: SliderProps) {
+  // VÒNG 76 (feat): như Slider dùng chung — commit ở lần đổi đầu tiên +
+  // kết thúc ở pointerup/cancel/lostpointercapture/blur.
+  const undo = useSliderUndo(onStart, onEnd);
   const pct = ((value - min) / (max - min)) * 100;
 
   return (
@@ -38,9 +42,12 @@ function Slider({
         step={step}
         value={value}
         style={{ ['--pct' as string]: `${pct}%` }}
-        onPointerDown={onStart}
-        onPointerUp={onEnd}
-        onChange={(event) => onChange(Number(event.target.value))}
+        onPointerDown={undo.onPointerDown}
+        onPointerUp={undo.onPointerUp}
+        onPointerCancel={undo.onPointerCancel}
+        onLostPointerCapture={undo.onLostPointerCapture}
+        onBlur={undo.onBlur}
+        onChange={(event) => undo.change(() => onChange(Number(event.target.value)))}
       />
     </div>
   );
@@ -59,10 +66,7 @@ export default function BeautyPanel({
   patch,
   begin,
   end,
-  brush,
-  setBrush,
-  faceState,
-  onAutoHeal,
+  onOpenTool,
 }: PanelProps) {
   return (
     <>
@@ -142,51 +146,17 @@ export default function BeautyPanel({
         onChange={(v) => patch({ beauty: { ...state.beauty, iris: v } })}
       />
 
+      {/* VÒNG 76 (feat3) — tách: Quét mụn tự động / Giữ nốt ruồi / Cỡ cọ
+        * chấm mụn KHÔNG còn ở đây nữa — đó là chức năng của tool Xoá mụn
+        * (panel heal trong Editor.tsx), panel này chỉ còn slider da.
+        * Nút dưới trỏ sang đúng chip Xoá mụn trong dải chip phía trên. */}
       <button
         type="button"
-        className="mt-2 w-full rounded-2xl bg-pink-500 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-        disabled={!onAutoHeal || faceState !== 'ok'}
-        onClick={() => onAutoHeal?.()}
+        className="mt-2 w-full rounded-2xl bg-pink-50 py-2.5 text-sm font-semibold text-pink-600"
+        onClick={() => onOpenTool?.('heal')}
       >
-        Quét mụn tự động
+        Xoá mụn, nốt ruồi → mở tool Xoá mụn
       </button>
-
-      {/* VÒNG 40 (F7) — Mole retaining (Meitu W O5): giữ nốt ruồi khi quét mụn.
-        * Phân biệt nốt ruồi/mụn bằng heuristic (đốm tối trung tính, tròn/đặc),
-        * KHÔNG phải AI nhận diện — nốt ruồi nâu đỏ hoặc mụn thâm có thể bị
-        * nhầm; chạm đánh dấu thủ công trong tool Xoá mụn để sửa ca biên. */}
-      <label className="mt-2 flex items-center justify-between rounded-2xl bg-pink-50 px-3 py-2 text-sm font-medium">
-        <span>Giữ nốt ruồi</span>
-        <input
-          type="checkbox"
-          checked={state.beauty.protectMoles !== false}
-          onChange={(e) => patch({ beauty: { ...state.beauty, protectMoles: e.target.checked } })}
-          className="h-5 w-9 appearance-none rounded-full bg-pink-200 transition checked:bg-pink-500"
-        />
-      </label>
-      <div className="text-xs">
-        {state.beauty.protectMoles !== false
-          ? 'Đang bật: quét mụn tự động bỏ qua nốt ruồi (tự phát hiện bằng heuristic + nốt bạn đánh dấu). Tắt đi thì nốt ruồi cũng bị xoá như mụn.'
-          : 'Đang tắt: nốt ruồi sẽ bị xoá như mụn khi quét/xoá.'}
-        {(state.moles ?? []).length > 0 &&
-          ` Đã đánh dấu ${(state.moles ?? []).length} nốt ruồi — mở tool Xoá mụn để chạm thêm/bỏ đánh dấu.`}
-      </div>
-
-      <div className="text-xs">
-        {faceState === 'ok'
-          ? 'Tìm nốt mụn/quầng thâm trên toàn mặt rồi chấm xoá tự động — chạm vào nốt đã chấm để xoá nếu chấm nhầm.'
-          : 'Cần phân tích được khuôn mặt trước (mở tool Làm đẹp khi ảnh có mặt rõ).'}
-      </div>
-
-      <Slider
-        label="Cỡ cọ chấm mụn"
-        value={brush}
-        min={0.01}
-        max={0.12}
-        step={0.005}
-        format={(value) => Math.round(value * 100)}
-        onChange={setBrush}
-      />
     </>
   );
 }

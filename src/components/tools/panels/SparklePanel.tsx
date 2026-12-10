@@ -1,6 +1,9 @@
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 
 export default function SparklePanel({ state, patch, begin, end }: PanelProps) {
+  // VÒNG 76 (feat): undo cho 3 thanh trượt.
+  const undo = useSliderUndo(begin, end);
   const setSparkle = (changes: Partial<typeof state.sparkle>) => {
     patch({
       sparkle: {
@@ -24,10 +27,13 @@ export default function SparklePanel({ state, patch, begin, end }: PanelProps) {
           step="1"
           value={state.sparkle.kira * 100}
           onChange={(event) =>
-            setSparkle({ kira: Number(event.currentTarget.value) / 100 })
+            undo.change(() => setSparkle({ kira: Number(event.currentTarget.value) / 100 }))
           }
-          onPointerDown={begin}
-          onPointerUp={end}
+          onPointerDown={undo.onPointerDown}
+          onPointerUp={undo.onPointerUp}
+          onPointerCancel={undo.onPointerCancel}
+          onLostPointerCapture={undo.onLostPointerCapture}
+          onBlur={undo.onBlur}
         />
       </label>
 
@@ -43,10 +49,13 @@ export default function SparklePanel({ state, patch, begin, end }: PanelProps) {
           step="1"
           value={state.sparkle.prism * 100}
           onChange={(event) =>
-            setSparkle({ prism: Number(event.currentTarget.value) / 100 })
+            undo.change(() => setSparkle({ prism: Number(event.currentTarget.value) / 100 }))
           }
-          onPointerDown={begin}
-          onPointerUp={end}
+          onPointerDown={undo.onPointerDown}
+          onPointerUp={undo.onPointerUp}
+          onPointerCancel={undo.onPointerCancel}
+          onLostPointerCapture={undo.onLostPointerCapture}
+          onBlur={undo.onBlur}
         />
       </label>
 
@@ -62,10 +71,13 @@ export default function SparklePanel({ state, patch, begin, end }: PanelProps) {
           step="1"
           value={state.sparkle.film * 100}
           onChange={(event) =>
-            setSparkle({ film: Number(event.currentTarget.value) / 100 })
+            undo.change(() => setSparkle({ film: Number(event.currentTarget.value) / 100 }))
           }
-          onPointerDown={begin}
-          onPointerUp={end}
+          onPointerDown={undo.onPointerDown}
+          onPointerUp={undo.onPointerUp}
+          onPointerCancel={undo.onPointerCancel}
+          onLostPointerCapture={undo.onLostPointerCapture}
+          onBlur={undo.onBlur}
         />
       </label>
 

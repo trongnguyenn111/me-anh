@@ -58,6 +58,7 @@ import {
 import type { Point } from '../lib/engine/types';
 import { canvasToBlob, downloadBlob, openForSave, scaleCanvas } from '../lib/image';
 import { ExportModal } from './ExportModal';
+import { useSliderUndo } from './tools/panels/shared'; // VÒNG 76 (feat): undo cho Slider nội bộ
 import { renderPhotoExport } from '../lib/engine/export';
 import type { ExportFormat, ExportQuality, ExportResult } from '../lib/engine/export';
 /* VÒNG 39 (F1): cache thống kê ảnh mẫu để render hook dùng. */
@@ -100,6 +101,9 @@ import {
   type ToolDef,
   type ToolKey,
 } from './tools/registry';
+/* VÒNG 76 (feat3) — dải chip kiểu Meitu: phân tầng Tự động / Thủ công
+ * cho các tool đã có (toolStrip.ts thuần, không thêm tool mới). */
+import { stripChipKeys, toolTier, type ToolTier } from './tools/toolStrip';
 
 export type { ToolKey } from './tools/registry';
 
@@ -421,9 +425,57 @@ export default function Editor({
   const [splitCurtain, setSplitCurtain] = useState(false);
   const [showHint, setShowHint] = useState(true);
   const [exportOpen, setExportOpen] = useState(false);
-  const panPointers = useRef(new Map<number, { x: number; y: number }>());
+  const panPointers = useRef(new Map<number, { x: number; y: number; t?: number }>());
   const pinchRef = useRef<{ dist: number; zoom: number; panX: number; panY: number } | null>(null);
   const lastTapRef = useRef(0);
+  /* V76 feat2 (NV2a): pinch phải chạy cả khi đang dùng tool vẽ (xoá mụn/
+   * xoá vật) — V17 chỉ đăng ký panPointers ở nhánh rơi xuống cuối
+   * onCanvasDown nên ngón thứ 2 trong tool heal/eraser lại thành 1 điểm
+   * chấm mới thay vì bắt đầu pinch. downPaintRef ghi điểm chấm ở
+   * pointerdown của ngón đầu để khi ngón thứ 2 xuống (bắt đầu pinch) thì
+   * gỡ điểm đó — cú chấm đó thực ra là khởi đầu của cử chỉ chụm, không
+   * phải xoá mụn; paintDraggedRef cho biết ngón đầu đã kéo thành nét
+   * (đã kéo thì giữ các điểm đã tô, chỉ huỷ nét dở). */
+  const downPaintRef = useRef<{ kind: 'heal' | 'eraser'; index: number } | null>(null);
+  const paintDraggedRef = useRef(false);
+  /* V76 feat2 (NV2-zoom, bổ sung): kéo 1 ngón khi đã zoom — điểm bắt đầu
+   * cử chỉ + trạng thái kéo-pan. Khi zoom > 1, kéo 1 ngón trong tool vẽ
+   * là kéo xem ảnh (pan), không phải tô; cú chấm nhanh (không kéo quá
+   * ngưỡng) vẫn là điểm xoá. */
+  const paintStartRef = useRef<{ x: number; y: number } | null>(null);
+  const panDragRef = useRef<{ startX: number; startY: number; baseX: number; baseY: number } | null>(null);
+  /* Gỡ điểm chấm ở pointerdown của ngón đầu khi cử chỉ hoá ra không phải
+   * chấm (bắt đầu pinch / kéo-pan). Bản có guard: chỉ gỡ khi ngón đầu
+   * chưa kéo thành nét thật (dùng cho pinch — nét đang tô dở được giữ).
+   * Bản không guard: gỡ toàn bộ điểm của cử chỉ này (dùng cho kéo-pan
+   * khi đã zoom — các dab nhỏ lúc đầu kéo cũng là phần của cử chỉ pan). */
+  const cancelDownPaintSpot = () => {
+    const d = downPaintRef.current;
+    downPaintRef.current = null;
+    if (!d || paintDraggedRef.current) return;
+    if (d.kind === 'heal') setState((s) => ({ ...s, spots: s.spots.filter((_, i) => i !== d.index) }));
+    else setState((s) => ({ ...s, erase: s.erase.filter((_, i) => i !== d.index) }));
+  };
+  const cancelGesturePaintSpots = () => {
+    const d = downPaintRef.current;
+    downPaintRef.current = null;
+    if (!d) return;
+    if (d.kind === 'heal') setState((s) => ({ ...s, spots: s.spots.filter((_, i) => i < d.index) }));
+    else setState((s) => ({ ...s, erase: s.erase.filter((_, i) => i !== d.index) }));
+  };
+  /* V76 feat2 (NV2b): vòng tròn trắng ngắn tại đúng chỗ vừa chấm xoá mụn
+   * (như Meitu) — phản hồi nhìn thấy ngay rằng cú chạm đã ghi, tự biến
+   * mất sau ~0,5s. Chỉ là overlay UI, không đổi pixel ảnh. */
+  const [healRing, setHealRing] = useState<{ x: number; y: number; r: number; key: number } | null>(null);
+  const healRingTimer = useRef<number | null>(null);
+  const showHealRing = (p: { x: number; y: number }) => {
+    if (healRingTimer.current !== null) window.clearTimeout(healRingTimer.current);
+    setHealRing({ ...p, r: brush * 0.5, key: Date.now() });
+    healRingTimer.current = window.setTimeout(() => {
+      setHealRing(null);
+      healRingTimer.current = null;
+    }, 500);
+  };
   const [localBrushActive, setLocalBrushActive] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [busyMsg, setBusyMsg] = useState<string | null>(null);
@@ -453,6 +505,16 @@ export default function Editor({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const beforeRef = useRef<HTMLCanvasElement>(null);
   const snapshotRef = useRef<EditState | null>(null);
+  /* VÒNG 76 (feat): stateRef — ảnh chụp mới nhất của state, đồng bộ sau
+   * mỗi render (effect bên dưới) VÀ đồng bộ ngay trong patch(). Cần cho
+   * end(): trước đây end() so snapshot với `state` của closure lúc render
+   * — với begin()/patch()/end() đồng bộ trong 1 handler thì state chưa kịp
+   * đổi nên end() tưởng không có gì thay đổi và KHÔNG đẩy mục undo nào
+   * (xem chú thích V43 ở commitMosaicRegion). */
+  const stateRef = useRef<EditState>(state);
+  useEffect(() => {
+    stateRef.current = state;
+  });
   const lastPaint = useRef<{ x: number; y: number } | null>(null);
   const dragRef = useRef<{ id: string; dx: number; dy: number } | null>(null);
   const strokeRef = useRef<string | null>(null);
@@ -861,18 +923,29 @@ export default function Editor({
   }, [tool, selectionReq, maskKey, renderer]);
 
   /* ── undo / redo ── */
+  /* VÒNG 76 (feat): begin() chỉ chụp khi chưa có transaction mở (1 cử chỉ
+   * = tối đa 1 mục undo — begin lồng nhau không ghi đè snapshot gốc);
+   * end() so với stateRef (mới nhất, kể cả patch đồng bộ trong cùng
+   * handler) và không đẩy trùng mục đã ở đỉnh stack. */
   const begin = () => {
-    snapshotRef.current = JSON.parse(JSON.stringify(state)) as EditState;
+    if (snapshotRef.current) return;
+    snapshotRef.current = JSON.parse(JSON.stringify(stateRef.current)) as EditState;
   };
   const end = () => {
     const snap = snapshotRef.current;
     snapshotRef.current = null;
     if (!snap) return;
-    if (JSON.stringify(snap) === JSON.stringify(state)) return;
-    setUndoStack((s) => [...s.slice(-29), snap]);
+    if (JSON.stringify(snap) === JSON.stringify(stateRef.current)) return;
+    setUndoStack((s) => {
+      if (s.length && JSON.stringify(s[s.length - 1]) === JSON.stringify(snap)) return s;
+      return [...s.slice(-29), snap];
+    });
     setRedoStack([]);
   };
   const undo = () => {
+    // Commit trước mọi sửa đang dở (vd. kéo slider mà pointerup/cancel đều
+    // mất): lần bấm ↩ này vừa lưu bước kéo vừa quay về trước lúc kéo.
+    end();
     setUndoStack((s) => {
       if (!s.length) return s;
       const prev = s[s.length - 1];
@@ -882,6 +955,7 @@ export default function Editor({
     });
   };
   const redo = () => {
+    end();
     setRedoStack((r) => {
       if (!r.length) return r;
       const next = r[r.length - 1];
@@ -891,7 +965,12 @@ export default function Editor({
     });
   };
 
-  const patch = (p: Partial<EditState>) => setState((s) => ({ ...s, ...p }));
+  /* VÒNG 76 (feat): patch() cập nhật stateRef đồng bộ để end() gọi ngay
+   * sau patch trong cùng handler vẫn thấy state mới (xem stateRef). */
+  const patch = (p: Partial<EditState>) => {
+    stateRef.current = { ...stateRef.current, ...p };
+    setState((s) => ({ ...s, ...p }));
+  };
 
   /* ── chọn công cụ (khoá premium / feature flag theo registry) ── */
   const handleAutoHeal = () => {
@@ -967,18 +1046,21 @@ export default function Editor({
   };
 
   /* VÒNG 43 (F5): commit 1 vùng khảm đa giác (tam giác/tự do) vào state.
-   * Đẩy 1 mục undo bằng state trước khi patch (begin()/end() ở đây sẽ
-   * bỏ qua vì snapshot === state khi chưa có patch nào giữa chừng — cùng
-   * lý do vùng rect/ellipse của V42 cũng đi theo begin ở onCanvasDown;
-   * đường đa giác này tự đẩy undo để nút Hoàn tất / chạm khép vẫn undo
-   * được). Trả false nếu điểm không tạo được vùng (quá ít / quá nhỏ). */
+   * Đẩy 1 mục undo bằng state trước khi patch để nút Hoàn tất / chạm khép
+   * vẫn undo được. Trả false nếu điểm không tạo được vùng (quá ít / quá nhỏ).
+   * VÒNG 76 (feat): mở transaction + xoá snapshot sau khi tự đẩy, vì
+   * patch() giờ cập nhật stateRef đồng bộ nên end() cuối onCanvasUp THẤY
+   * thay đổi và sẽ đẩy trùng mục này lần nữa nếu snapshot còn mở (trước
+   * đây end() so với closure cũ nên tự bỏ qua). */
   const commitMosaicRegion = (region: MosaicRegion | null): boolean => {
     if (!region) return false;
     const mt = state.mosaicTool ?? { regions: [], shape: 'rect' as const, block: 16 };
     const prev = state;
+    begin();
     patch({ mosaicTool: { ...mt, regions: [...mt.regions, region] } });
     setUndoStack((s) => [...s.slice(-29), prev]);
     setRedoStack([]);
+    snapshotRef.current = null;
     return true;
   };
   /* VÒNG 44 (F3): xoá / chỉnh cỡ ô vùng đang chọn ngay tại chỗ trên canvas
@@ -1011,6 +1093,27 @@ export default function Editor({
     if (busyMsg) return;
     const p = point(e);
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+
+    // V76 feat2 (NV2a): ngón thứ 2 xuống trong lúc 1 ngón đang giữ thì
+    // bắt đầu pinch-zoom thay vì để nhánh tool chấm thêm 1 điểm (V17 chỉ
+    // đăng ký panPointers ở nhánh rơi xuống cuối hàm nên trong tool heal/
+    // eraser ngón thứ 2 thành 1 điểm chấm mới, pinch không bao giờ chạy).
+    // Mục cũ trong panPointers quá 5s thì coi là sót lại do pointerup mất
+    // tín hiệu (họ lỗi này trên iPhone) — dọn trước khi xét, khỏi ăn mất
+    // cú chấm đơn sau đó.
+    const nowMs = Date.now();
+    for (const [id, pt] of panPointers.current) {
+      if (nowMs - (pt.t ?? 0) > 5000) panPointers.current.delete(id);
+    }
+    if (panPointers.current.size >= 1 && !panPointers.current.has(e.pointerId)) {
+      panPointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY, t: nowMs });
+      const [a, b] = Array.from(panPointers.current.values());
+      pinchRef.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), zoom, panX: pan.x, panY: pan.y };
+      lastPaint.current = null;
+      cancelDownPaintSpot();
+      return;
+    }
+    panPointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY, t: nowMs });
 
     if (tool === 'body') {
       const anchors: { key: 'waistY' | 'ankleY' | 'shoulderY'; y: number }[] = [
@@ -1088,11 +1191,19 @@ export default function Editor({
           : excludeMoleSpots(state.spots, moles.slice(-1));
         patch({ moles, spots: nextSpots });
         end();
+        showHealRing(p);
         showToast(removed ? 'Đã bỏ đánh dấu nốt ruồi' : 'Đã đánh dấu nốt ruồi — nốt này sẽ không bị xoá khi Giữ nốt ruồi đang bật');
         return;
       }
+      // V76 feat2 (NV2c): điểm xoá ghi NGAY ở pointerdown (không chờ
+      // pointerup — tín hiệu thả tay hay mất trên iPhone), như cũ; thêm
+      // vòng trắng phản hồi + ghi lại điểm để gỡ nếu hoá ra là pinch.
       lastPaint.current = p;
+      paintDraggedRef.current = false;
+      paintStartRef.current = p;
+      downPaintRef.current = { kind: 'heal', index: state.spots.length };
       patch({ spots: [...state.spots, { ...p, r: brush * 0.5 }] });
+      showHealRing(p);
       return;
     }
     // VÒNG 42 (F4): tẩy 1 chạm — chạm vào 1 nốt thì chỉ nốt đó bị tẩy
@@ -1158,6 +1269,9 @@ export default function Editor({
     if (tool === 'eraser') {
       begin();
       lastPaint.current = p;
+      paintDraggedRef.current = false;
+      paintStartRef.current = p;
+      downPaintRef.current = { kind: 'eraser', index: state.erase.length };
       patch({ erase: [...state.erase, { ...p, r: brush * 0.5 }] });
       return;
     }
@@ -1279,6 +1393,13 @@ export default function Editor({
   const onCanvasMove = (e: React.PointerEvent) => {
     if (busyMsg) return;
     const p = point(e);
+    // V76 feat2 (NV2-zoom): đang kéo-pan 1 ngón sau khi đã zoom (tool vẽ)
+    // thì pan tiếp, không tô thêm.
+    if (panDragRef.current && panPointers.current.has(e.pointerId) && e.buttons > 0) {
+      const d = panDragRef.current;
+      setPan({ x: d.baseX + (e.clientX - d.startX), y: d.baseY + (e.clientY - d.startY) });
+      return;
+    }
     // Vòng 6: cọ liquify đẩy — thêm dab theo từng đoạn kéo.
     if (tool === 'reshape' && liquifyMode === 'push' && liquifyDrag.current && e.buttons > 0) {
       const last = liquifyDrag.current;
@@ -1299,12 +1420,27 @@ export default function Editor({
       }
       return;
     }
-    if ((tool === 'heal' || tool === 'eraser') && e.buttons > 0 && lastPaint.current) {
+    if ((tool === 'heal' || tool === 'eraser') && e.buttons > 0 && lastPaint.current && panPointers.current.size < 2) {
+      // V76 feat2 (NV2-zoom): đã zoom > 1 mà kéo 1 ngón quá ngưỡng (0,02
+      // tọa độ ~ 8px trên màn 390) thì đó là kéo xem ảnh, không phải tô —
+      // gỡ (các) điểm chấm của cử chỉ này rồi chuyển sang pan. Chấm nhanh
+      // (không kéo quá ngưỡng) vẫn giữ điểm xoá đã ghi ở pointerdown.
+      // Kéo tô khi đã zoom thì không còn: muốn tô bằng kéo thì zoom về 1x
+      // (hoặc chấm nhiều lần khi đang zoom).
+      if (zoom > 1 && paintStartRef.current && !panDragRef.current) {
+        if (Math.hypot(p.x - paintStartRef.current.x, p.y - paintStartRef.current.y) > 0.02) {
+          cancelGesturePaintSpots();
+          lastPaint.current = null;
+          panDragRef.current = { startX: e.clientX, startY: e.clientY, baseX: pan.x, baseY: pan.y };
+          return;
+        }
+      }
       // VÒNG 40 (F7): đang đánh dấu nốt ruồi thì kéo không chấm xoá.
       if (tool === 'heal' && moleMark) return;
       const last = lastPaint.current;
       if (Math.hypot(p.x - last.x, p.y - last.y) > 0.008) {
         lastPaint.current = p;
+        paintDraggedRef.current = true;
         if (tool === 'heal') setState((s) => ({ ...s, spots: [...s.spots, { ...p, r: brush * 0.5 }] }));
         else setState((s) => ({ ...s, erase: [...s.erase, { ...p, r: brush * 0.5 }] }));
       }
@@ -1685,6 +1821,10 @@ export default function Editor({
       }
     }
     lastPaint.current = null;
+    downPaintRef.current = null;
+    paintDraggedRef.current = false;
+    paintStartRef.current = null;
+    panDragRef.current = null;
     strokeRef.current = null;
     dragRef.current = null;
     mosaicMoveDrag.current = null;
@@ -1788,6 +1928,13 @@ export default function Editor({
 
   const updateSelected = (p: Record<string, unknown>) => {
     if (!selectedId) return;
+    // VÒNG 76 (feat): đồng bộ stateRef như patch() để end() thấy đổi mới.
+    stateRef.current = {
+      ...stateRef.current,
+      overlays: stateRef.current.overlays.map((it) =>
+        it.id === selectedId ? ({ ...it, ...p } as OverlayItem) : it,
+      ),
+    };
     setState((s) => ({
       ...s,
       overlays: s.overlays.map((it) => (it.id === selectedId ? ({ ...it, ...p } as OverlayItem) : it)),
@@ -1915,6 +2062,10 @@ export default function Editor({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeCat, setActiveCat] = useState<string>('beauty');
+  /* VÒNG 76 (feat3) — tầng đang chọn của dải chip kiểu Meitu
+   * ('auto' = Tự động, 'manual' = Thủ công). Đồng bộ theo tool đang mở
+   * (xem useEffect [tool] bên dưới) để chip đang mở luôn hiện trong dải. */
+  const [stripTier, setStripTier] = useState<ToolTier>('manual');
   const dockRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -1923,6 +2074,7 @@ export default function Editor({
     if (found) {
       setActiveCat((prev) => (prev === found.key ? prev : found.key));
     }
+    setStripTier(toolTier(tool));
   }, [tool]);
 
   useEffect(() => {
@@ -1931,6 +2083,12 @@ export default function Editor({
 
   const catTools = EDITOR_CATEGORIES.find((c) => c.key === activeCat)!;
   const dockTools = catTools.tools.map((k) => getTool(k)).filter(Boolean) as ToolDef[];
+  /* VÒNG 76 (feat3) — chip của dải Meitu: tool cùng category với tool
+   * đang mở, lọc theo tầng đang chọn (fallback toàn bộ category khi
+   * tầng đó trống — xem stripChipKeys). Dock bên dưới giữ nguyên. */
+  const stripTools = stripChipKeys(catTools.tools as unknown as ToolKey[], stripTier)
+    .map((k) => getTool(k))
+    .filter(Boolean) as ToolDef[];
 
   /* ── UI ── */
   return (
@@ -1956,7 +2114,7 @@ export default function Editor({
         <div className="flex items-center gap-5">
           <button
             onClick={undo}
-            disabled={!undoStack.length}
+            disabled={!undoStack.length && !snapshotRef.current}
             aria-label="Hoàn tác"
             className="text-white disabled:opacity-30"
           >
@@ -2031,6 +2189,16 @@ export default function Editor({
             onPointerUp={onCanvasUp}
             onPointerCancel={onCanvasUp}
           />
+          {/* V76 feat2 (NV2b): vòng tròn trắng ngắn tại chỗ vừa chấm xoá
+            mụn (như Meitu) — chỉ là overlay phản hồi, không đổi pixel. */}
+          {tool === 'heal' && healRing && (
+            <span
+              key={healRing.key}
+              data-testid="heal-ring"
+              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.3)]"
+              style={{ left: `${healRing.x * 100}%`, top: `${healRing.y * 100}%`, width: `${healRing.r * 200}%`, aspectRatio: '1 / 1' }}
+            />
+          )}
           {/* VÒNG 42 (F4): vòng tròn marker nhỏ tại mỗi điểm đã tẩy 1 chạm
             (chỉ hiện khi đang mở tool Tẩy 1 chạm). */}
           {tool === 'onetap' &&
@@ -2561,8 +2729,85 @@ export default function Editor({
         </div>
       )}
 
-      {/* Panel + Dock */}
-      <div className="safe-bottom border-t border-white/10 bg-black px-0 pb-2 pt-2">
+      {/* Panel + Dock — V74 feat (3): thanh công cụ nổi kiểu Facebook:
+          nhấc khỏi mép dưới (mb = safe-area + 12px đệm) để chừa chỗ cho
+          thanh Home iPhone, bo tròn + bóng + viền, nền tách khỏi mép màn hình.
+          Trước đây: flush mép dưới (safe-bottom, border-t, nền đen liền mép). */}
+      <div className="mx-3 mb-[calc(env(safe-area-inset-bottom,0px)+12px)] rounded-[28px] bg-[#1a1a1a] px-1 pb-2 pt-2 shadow-[0_16px_40px_rgba(0,0,0,0.6)] ring-1 ring-white/10">
+        {/* VÒNG 76 (feat3) — Dải chip kiểu Meitu: chỉ hiện khi 1 tool đang
+            mở. Hàng tầng Tự động / Thủ công + nút ✓ xác nhận (đóng panel,
+            giữ nguyên chỉnh sửa) ở trên; dải chip cuộn ngang (icon + tên)
+            ở dưới — chạm chip nào thì pickTool mở ĐÚNG panel tool đó
+            (tool state duy nhất nên panel cũ tự đóng), dải vẫn hiện để
+            đổi tool khác. Dock nổi V74 bên dưới giữ nguyên, không che
+            dải (dải nằm trong cùng khung dock, phía trên panel). */}
+        {tool && (
+          <div data-testid="tool-strip" className="px-2 pb-1 pt-1">
+            <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
+              <div className="flex gap-1 rounded-full bg-white/10 p-0.5" role="tablist" aria-label="Tầng công cụ">
+                {(
+                  [
+                    ['auto', 'Tự động'],
+                    ['manual', 'Thủ công'],
+                  ] as const
+                ).map(([tier, label]) => (
+                  <button
+                    key={tier}
+                    type="button"
+                    role="tab"
+                    aria-selected={stripTier === tier}
+                    data-testid={`strip-tier-${tier}`}
+                    onClick={() => setStripTier(tier)}
+                    className={`rounded-full px-3 py-1 text-[12px] font-semibold transition ${
+                      stripTier === tier ? 'bg-white text-black' : 'text-white/80'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                data-testid="strip-confirm"
+                aria-label="Xác nhận"
+                title="Xác nhận"
+                onClick={() => setTool(null)}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F01E47] text-white"
+              >
+                <Check size={16} strokeWidth={3} />
+              </button>
+            </div>
+            <div data-testid="tool-chip-strip" className="flex gap-1 overflow-x-auto no-scrollbar">
+              {stripTools.map((t) => {
+                const Icon = t.icon;
+                const locked = t.premium && !isPremium;
+                const active = tool === t.key;
+                return (
+                  <button
+                    key={`strip-${t.key}`}
+                    type="button"
+                    data-testid={`tool-chip-${t.key}`}
+                    aria-pressed={active}
+                    onClick={() => void pickTool(t)}
+                    className={`flex min-w-[56px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[11px] font-medium transition ${
+                      active ? 'bg-[#F01E47] text-white' : 'bg-white/10 text-white'
+                    }`}
+                  >
+                    <span className="relative flex h-6 w-6 items-center justify-center">
+                      <Icon size={22} strokeWidth={1.8} />
+                      {locked && (
+                        <span className="absolute -right-1.5 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#CB6F84] text-white">
+                          <Lock size={9} />
+                        </span>
+                      )}
+                    </span>
+                    <span className="max-w-[64px] truncate leading-tight">{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         {tool && (
           <div className="meitu-panel mb-2 max-h-[34vh] overflow-y-auto no-scrollbar px-4 text-white">
             <Panel
@@ -2604,6 +2849,11 @@ export default function Editor({
               renderer={renderer}
               onLocalBrushChange={setLocalBrushActive}
               onAutoHeal={handleAutoHeal}
+              /* VÒNG 76 (feat3) — panel Làm đẹp (đã tách) trỏ sang chip Xoá mụn. */
+              onOpenTool={(k) => {
+                const d = getTool(k);
+                if (d) void pickTool(d);
+              }}
               liquifyMode={liquifyMode}
               setLiquifyMode={setLiquifyMode}
               moleMark={moleMark}
@@ -2870,6 +3120,9 @@ function Slider({
   step?: number;
   format?: (v: number) => string;
 }) {
+  // VÒNG 76 (feat): như Slider dùng chung — commit ở lần đổi đầu tiên +
+  // kết thúc ở pointerup/cancel/lostpointercapture/blur.
+  const undo = useSliderUndo(onStart, onEnd);
   return (
     <div className="mb-1">
       <div className="flex items-center justify-between text-xs font-medium text-text-dark">
@@ -2883,9 +3136,12 @@ function Slider({
         step={step}
         value={value}
         style={{ ['--pct' as string]: `${((value - min) / (max - min)) * 100}%` }}
-        onPointerDown={onStart}
-        onPointerUp={onEnd}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onPointerDown={undo.onPointerDown}
+        onPointerUp={undo.onPointerUp}
+        onPointerCancel={undo.onPointerCancel}
+        onLostPointerCapture={undo.onLostPointerCapture}
+        onBlur={undo.onBlur}
+        onChange={(e) => undo.change(() => onChange(Number(e.target.value)))}
       />
     </div>
   );
@@ -2940,6 +3196,9 @@ function LegacyPanel({
   eraseProgress,
   moleMark,
   setMoleMark,
+  /* VÒNG 76 (feat3) — tách: quét mụn tự động + Giữ nốt ruồi chuyển từ
+   * panel Làm đẹp sang đây (panel Xoá mụn — đúng tool của nó). */
+  onAutoHeal,
 }: PanelProps) {
   const [mkTab, setMkTab] = useState<'son' | 'ma' | 'mat' | 'mi' | 'phan' | 'sang' | 'khoi'>('son');
 
@@ -3048,7 +3307,7 @@ function LegacyPanel({
               {(['matte', 'gloss', 'sheer'] as const).map((s) => (
                 <button
                   key={s}
-                  onClick={() => patch({ makeup: { ...state.makeup, lipstick: { ...state.makeup.lipstick, on: true, style: s } } })}
+                  onClick={() => { begin(); patch({ makeup: { ...state.makeup, lipstick: { ...state.makeup.lipstick, on: true, style: s } } }); end(); }}
                   className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${
                     state.makeup.lipstick.style === s ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
                   }`}
@@ -3061,7 +3320,7 @@ function LegacyPanel({
               {LIP_COLORS.map((c) => (
                 <button
                   key={c}
-                  onClick={() => patch({ makeup: { ...state.makeup, lipstick: { ...state.makeup.lipstick, on: true, color: c } } })}
+                  onClick={() => { begin(); patch({ makeup: { ...state.makeup, lipstick: { ...state.makeup.lipstick, on: true, color: c } } }); end(); }}
                   className={`h-8 w-8 rounded-full border-2 ${
                     state.makeup.lipstick.color === c ? 'border-pink-500' : 'border-white'
                   } shadow-soft`}
@@ -3070,9 +3329,9 @@ function LegacyPanel({
                 />
               ))}
             </div>
-            <Slider label="Độ đậm" value={state.makeup.lipstick.intensity}
+            <Slider onStart={begin} onEnd={end} label="Độ đậm" value={state.makeup.lipstick.intensity}
               onChange={(v) => patch({ makeup: { ...state.makeup, lipstick: { ...state.makeup.lipstick, on: true, intensity: v } } })} />
-            <button onClick={() => patch({ makeup: { ...state.makeup, lipstick: { ...state.makeup.lipstick, on: false } } })} className="text-xs text-text-dark underline">
+            <button onClick={() => { begin(); patch({ makeup: { ...state.makeup, lipstick: { ...state.makeup.lipstick, on: false } } }); end(); }} className="text-xs text-text-dark underline">
               Tắt son
             </button>
           </div>
@@ -3084,7 +3343,8 @@ function LegacyPanel({
               {(mkTab === 'ma' ? BLUSH_COLORS : EYESHADOW_COLORS).map((c) => (
                 <button
                   key={c}
-                  onClick={() =>
+                  onClick={() => {
+                    begin();
                     patch({
                       makeup: {
                         ...state.makeup,
@@ -3092,15 +3352,16 @@ function LegacyPanel({
                           ? { blush: { on: true, color: c, intensity: state.makeup.blush.intensity } }
                           : { eyeshadow: { on: true, color: c, intensity: state.makeup.eyeshadow.intensity } }),
                       },
-                    })
-                  }
+                    });
+                    end();
+                  }}
                   className="h-9 w-9 rounded-full border-2 border-white shadow-soft"
                   style={{ background: c }}
                   aria-label={c}
                 />
               ))}
             </div>
-            <Slider
+            <Slider onStart={begin} onEnd={end}
               label="Độ đậm"
               value={mkTab === 'ma' ? state.makeup.blush.intensity : state.makeup.eyeshadow.intensity}
               onChange={(v) =>
@@ -3119,7 +3380,7 @@ function LegacyPanel({
 
         {(mkTab === 'mat' || mkTab === 'mi' || mkTab === 'sang' || mkTab === 'khoi') && (
           <div>
-            <Slider
+            <Slider onStart={begin} onEnd={end}
               label="Độ đậm"
               value={
                 mkTab === 'mat'
@@ -3146,7 +3407,8 @@ function LegacyPanel({
               }
             />
             <button
-              onClick={() =>
+              onClick={() => {
+                begin();
                 patch({
                   makeup: {
                     ...state.makeup,
@@ -3158,8 +3420,9 @@ function LegacyPanel({
                           ? { highlight: { on: false, intensity: state.makeup.highlight.intensity } }
                           : { contour: { on: false, intensity: state.makeup.contour.intensity } }),
                   },
-                })
-              }
+                });
+                end();
+              }}
               className="text-xs text-text-dark underline"
             >
               Tắt
@@ -3180,7 +3443,7 @@ function LegacyPanel({
             return (
               <button
                 key={f.id}
-                onClick={() => patch({ filter: f.id })}
+                onClick={() => { begin(); patch({ filter: f.id }); end(); }}
                 className={`shrink-0 text-center ${state.filter === f.id ? 'text-pink-600' : 'text-text-dark'}`}
               >
                 <span
@@ -3195,7 +3458,7 @@ function LegacyPanel({
             );
           })}
         </div>
-        <Slider label="Cường độ" value={state.filterStrength} onChange={(v) => patch({ filterStrength: v })} />
+        <Slider onStart={begin} onEnd={end} label="Cường độ" value={state.filterStrength} onChange={(v) => patch({ filterStrength: v })} />
       </>
     );
   }
@@ -3204,16 +3467,16 @@ function LegacyPanel({
     return (
       <>
         <GroupTitle>Chỉnh màu</GroupTitle>
-        <Slider label="Độ sáng" value={state.adjust.brightness} min={-1} max={1}
+        <Slider onStart={begin} onEnd={end} label="Độ sáng" value={state.adjust.brightness} min={-1} max={1}
           format={(v) => (v > 0 ? `+${Math.round(v * 100)}` : `${Math.round(v * 100)}`)}
           onChange={(v) => patch({ adjust: { ...state.adjust, brightness: v } })} />
-        <Slider label="Tương phản" value={state.adjust.contrast} min={-1} max={1}
+        <Slider onStart={begin} onEnd={end} label="Tương phản" value={state.adjust.contrast} min={-1} max={1}
           format={(v) => (v > 0 ? `+${Math.round(v * 100)}` : `${Math.round(v * 100)}`)}
           onChange={(v) => patch({ adjust: { ...state.adjust, contrast: v } })} />
-        <Slider label="Bão hoà" value={state.adjust.saturation} min={-1} max={1}
+        <Slider onStart={begin} onEnd={end} label="Bão hoà" value={state.adjust.saturation} min={-1} max={1}
           format={(v) => (v > 0 ? `+${Math.round(v * 100)}` : `${Math.round(v * 100)}`)}
           onChange={(v) => patch({ adjust: { ...state.adjust, saturation: v } })} />
-        <Slider label="Nhiệt độ màu" value={state.adjust.temperature} min={-1} max={1}
+        <Slider onStart={begin} onEnd={end} label="Nhiệt độ màu" value={state.adjust.temperature} min={-1} max={1}
           onChange={(v) => patch({ adjust: { ...state.adjust, temperature: v } })} />
       </>
     );
@@ -3242,7 +3505,7 @@ function LegacyPanel({
             className="h-5 w-9 appearance-none rounded-full bg-pink-200 transition checked:bg-pink-500"
           />
         </label>
-        <Slider label="Xoay tự do (straighten)" value={state.straighten} min={-45} max={45} step={1}
+        <Slider onStart={begin} onEnd={end} label="Xoay tự do (straighten)" value={state.straighten} min={-45} max={45} step={1}
           format={(v) => `${Math.round(v)}°`}
           onChange={(v) => patch({ straighten: Math.max(-45, Math.min(45, v)) })} />
         <label className="mb-2 flex items-center justify-between rounded-2xl bg-pink-50 px-3 py-2 text-sm font-medium">
@@ -3256,29 +3519,31 @@ function LegacyPanel({
         </label>
         {perspectiveMode && (
           <button
-            onClick={() => patch({ perspective: { nw: { x: 0, y: 0 }, ne: { x: 1, y: 0 }, se: { x: 1, y: 1 }, sw: { x: 0, y: 1 } } })}
+            onClick={() => { begin(); patch({ perspective: { nw: { x: 0, y: 0 }, ne: { x: 1, y: 0 }, se: { x: 1, y: 1 }, sw: { x: 0, y: 1 } } }); end(); }}
             className="mb-2 text-xs text-text-dark underline"
           >
             Đặt lại 4 góc phối cảnh
           </button>
         )}
         <div className="flex gap-2">
-          <button onClick={() => patch({ rotate: (state.rotate + 90) % 360 })} className="btn btn-ghost flex-1 !py-2 !text-xs">
+          <button onClick={() => { begin(); patch({ rotate: (state.rotate + 90) % 360 }); end(); }} className="btn btn-ghost flex-1 !py-2 !text-xs">
             Xoay 90°
           </button>
-          <button onClick={() => patch({ flipH: !state.flipH })} className="btn btn-ghost flex-1 !py-2 !text-xs">
+          <button onClick={() => { begin(); patch({ flipH: !state.flipH }); end(); }} className="btn btn-ghost flex-1 !py-2 !text-xs">
             Lật ngang
           </button>
           <button
-            onClick={() =>
+            onClick={() => {
+              begin();
               patch({
                 crop: { x: 0, y: 0, w: 1, h: 1 },
                 rotate: 0,
                 flipH: false,
                 straighten: 0,
                 perspective: { nw: { x: 0, y: 0 }, ne: { x: 1, y: 0 }, se: { x: 1, y: 1 }, sw: { x: 0, y: 1 } },
-              })
-            }
+              });
+              end();
+            }}
             className="btn btn-ghost flex-1 !py-2 !text-xs"
           >
             Đặt lại
@@ -3316,14 +3581,54 @@ function LegacyPanel({
             Đã đánh dấu {(state.moles ?? []).length} nốt ruồi — các nốt này được giữ lại khi Giữ nốt ruồi đang bật.
           </p>
         )}
-        <button onClick={() => patch({ spots: [] })} className="text-xs text-text-dark underline">
+        <button onClick={() => { begin(); patch({ spots: [] }); end(); }} className="text-xs text-text-dark underline">
           Xoá tất cả điểm đã chấm
         </button>
         {(state.moles ?? []).length > 0 && (
-          <button onClick={() => patch({ moles: [] })} className="ml-3 text-xs text-text-dark underline">
+          <button onClick={() => { begin(); patch({ moles: [] }); end(); }} className="ml-3 text-xs text-text-dark underline">
             Xoá tất cả nốt ruồi đã đánh dấu
           </button>
         )}
+        {/* VÒNG 76 (feat3) — tách từ panel Làm đẹp sang đây: quét mụn tự
+          * động + Giữ nốt ruồi là chức năng của Xoá mụn, không phải của
+          * Làm đẹp da. Nút quét dùng đúng handleAutoHeal cũ của Editor
+          * (quét qua detectBlemishes, tôn trọng Giữ nốt ruồi); toggle
+          * Giữ nốt ruồi ghi state.beauty.protectMoles như trước.
+          * Giữ nốt ruồi phân biệt bằng heuristic V40 (đốm tối trung tính,
+          * tròn/đặc), KHÔNG phải AI — nốt ruồi nâu đỏ / mụn thâm có thể
+          * bị nhầm; chạm đánh dấu thủ công trong tool này để sửa ca biên. */}
+        <button
+          type="button"
+          className="mt-2 w-full rounded-2xl bg-pink-500 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
+          disabled={!onAutoHeal || faceState !== 'ok'}
+          onClick={() => onAutoHeal?.()}
+        >
+          Quét mụn tự động
+        </button>
+        <label className="mt-2 flex items-center justify-between rounded-2xl bg-pink-50 px-3 py-2 text-sm font-medium">
+          <span>Giữ nốt ruồi</span>
+          <input
+            type="checkbox"
+            checked={state.beauty.protectMoles !== false}
+            onChange={(e) => {
+              // VÒNG 76 (feat): bật/tắt giữ nốt ruồi là 1 thay đổi rời — 1 mục undo (chuyển từ BeautyPanel sang panel Xoá mụn ở feat3, giữ nguyên bọc undo).
+              begin();
+              patch({ beauty: { ...state.beauty, protectMoles: e.target.checked } });
+              end();
+            }}
+            className="h-5 w-9 appearance-none rounded-full bg-pink-200 transition checked:bg-pink-500"
+          />
+        </label>
+        <div className="text-xs">
+          {state.beauty.protectMoles !== false
+            ? 'Đang bật: quét mụn tự động bỏ qua nốt ruồi (tự phát hiện bằng heuristic + nốt bạn đánh dấu). Tắt đi thì nốt ruồi cũng bị xoá như mụn.'
+            : 'Đang tắt: nốt ruồi sẽ bị xoá như mụn khi quét/xoá.'}
+        </div>
+        <div className="text-xs">
+          {faceState === 'ok'
+            ? 'Tìm nốt mụn/quầng thâm trên toàn mặt rồi chấm xoá tự động — chạm vào nốt đã chấm để xoá nếu chấm nhầm.'
+            : 'Cần phân tích được khuôn mặt trước (mở tool Xoá mụn khi ảnh có mặt rõ).'}
+        </div>
       </>
     );
   }
@@ -3346,7 +3651,7 @@ function LegacyPanel({
             </div>
           </div>
         )}
-        <button onClick={() => patch({ erase: [] })} className="text-xs text-text-dark underline">
+        <button onClick={() => { begin(); patch({ erase: [] }); end(); }} className="text-xs text-text-dark underline">
           Xoá nét đã tô
         </button>
       </>
@@ -3368,7 +3673,7 @@ function LegacyPanel({
           <input
             type="checkbox"
             checked={state.cutout.on}
-            onChange={(e) => patch({ cutout: { ...state.cutout, on: e.target.checked } })}
+            onChange={(e) => { begin(); patch({ cutout: { ...state.cutout, on: e.target.checked } }); end(); }}
             className="h-5 w-9 appearance-none rounded-full bg-pink-200 transition checked:bg-pink-500"
           />
         </label>
@@ -3376,7 +3681,7 @@ function LegacyPanel({
           {(['color', 'gradient', 'image', 'transparent'] as const).map((m) => (
             <button
               key={m}
-              onClick={() => patch({ cutout: { ...state.cutout, on: true, mode: m } })}
+              onClick={() => { begin(); patch({ cutout: { ...state.cutout, on: true, mode: m } }); end(); }}
               className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
                 state.cutout.mode === m ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
               }`}
@@ -3390,7 +3695,7 @@ function LegacyPanel({
             {['#ffffff', '#ffd9e8', '#f3e8ff', '#fff3e0', '#e8f5ff'].map((c) => (
               <button
                 key={c}
-                onClick={() => patch({ cutout: { ...state.cutout, on: true, mode: 'color', color: c } })}
+                onClick={() => { begin(); patch({ cutout: { ...state.cutout, on: true, mode: 'color', color: c } }); end(); }}
                 className={`h-8 w-8 rounded-full border-2 ${
                   state.cutout.color === c ? 'border-pink-500' : 'border-white'
                 } shadow-soft`}
@@ -3406,9 +3711,11 @@ function LegacyPanel({
               {gradients.map((g) => (
                 <button
                   key={g.name}
-                  onClick={() =>
-                    patch({ cutout: { ...state.cutout, on: true, mode: 'gradient', gradient: { ...state.cutout.gradient, from: g.from, to: g.to } } })
-                  }
+                  onClick={() => {
+                    begin();
+                    patch({ cutout: { ...state.cutout, on: true, mode: 'gradient', gradient: { ...state.cutout.gradient, from: g.from, to: g.to } } });
+                    end();
+                  }}
                   className={`h-10 flex-1 rounded-xl border-2 ${
                     state.cutout.gradient.from === g.from ? 'border-pink-500' : 'border-white'
                   } shadow-soft`}
@@ -3417,7 +3724,7 @@ function LegacyPanel({
                 />
               ))}
             </div>
-            <Slider label="Góc gradient" value={state.cutout.gradient.angle} min={0} max={360} step={5}
+            <Slider onStart={begin} onEnd={end} label="Góc gradient" value={state.cutout.gradient.angle} min={0} max={360} step={5}
               format={(v) => `${Math.round(v)}°`}
               onChange={(v) => patch({ cutout: { ...state.cutout, gradient: { ...state.cutout.gradient, angle: v } } })} />
           </>
@@ -3442,10 +3749,14 @@ function LegacyPanel({
                     // thì vẫn patch (render giữ nền cũ thay vì trắng).
                     const img = new Image();
                     img.onload = () => {
+                      begin();
                       patch({ cutout: { ...state.cutout, on: true, mode: 'image', bgImage: url } });
+                      end();
                     };
                     img.onerror = () => {
+                      begin();
                       patch({ cutout: { ...state.cutout, on: true, mode: 'image', bgImage: url } });
+                      end();
                     };
                     img.src = url;
                   };
@@ -3464,11 +3775,11 @@ function LegacyPanel({
           <input
             type="checkbox"
             checked={state.bokeh.on}
-            onChange={(e) => patch({ bokeh: { ...state.bokeh, on: e.target.checked } })}
+            onChange={(e) => { begin(); patch({ bokeh: { ...state.bokeh, on: e.target.checked } }); end(); }}
             className="h-5 w-9 appearance-none rounded-full bg-pink-200 transition checked:bg-pink-500"
           />
         </label>
-        <Slider label="Độ mờ" value={state.bokeh.strength} onChange={(v) => patch({ bokeh: { on: true, strength: v } })} />
+        <Slider onStart={begin} onEnd={end} label="Độ mờ" value={state.bokeh.strength} onChange={(v) => patch({ bokeh: { on: true, strength: v } })} />
         <p className="mt-1 text-[11px] leading-snug text-text-dark/70">
           Lần tách nền đầu dùng model nhẹ (~250 KB) đã nạp trước khi mở editor; lần sau dùng lại mask đã tách.
         </p>
@@ -3515,11 +3826,11 @@ function LegacyPanel({
         </div>
         {selected && selected.type === 'text' && (
           <>
-            <Slider label="Cỡ chữ" value={selected.size} min={0.02} max={0.2} onChange={(v) => updateSelected({ size: v })} />
-            <Slider label="Xoay" value={selected.rotate} min={-45} max={45} step={1}
+            <Slider onStart={begin} onEnd={end} label="Cỡ chữ" value={selected.size} min={0.02} max={0.2} onChange={(v) => updateSelected({ size: v })} />
+            <Slider onStart={begin} onEnd={end} label="Xoay" value={selected.rotate} min={-45} max={45} step={1}
               format={(v) => `${Math.round(v)}°`} onChange={(v) => updateSelected({ rotate: v })} />
             <button
-              onClick={() => patch({ overlays: state.overlays.filter((o) => o.id !== selected.id) })}
+              onClick={() => { begin(); patch({ overlays: state.overlays.filter((o) => o.id !== selected.id) }); end(); }}
               className="text-xs text-text-dark underline"
             >
               Xoá chữ này
@@ -3562,8 +3873,8 @@ function LegacyPanel({
         </div>
         {selected && selected.type === 'sticker' && (
           <>
-            <Slider label="Cỡ" value={selected.size} min={0.06} max={0.6} onChange={(v) => updateSelected({ size: v })} />
-            <Slider label="Xoay" value={selected.rotate} min={-180} max={180} step={1}
+            <Slider onStart={begin} onEnd={end} label="Cỡ" value={selected.size} min={0.06} max={0.6} onChange={(v) => updateSelected({ size: v })} />
+            <Slider onStart={begin} onEnd={end} label="Xoay" value={selected.rotate} min={-180} max={180} step={1}
               format={(v) => `${Math.round(v)}°`} onChange={(v) => updateSelected({ rotate: v })} />
             {selected.kind && (
               <>
@@ -3595,7 +3906,7 @@ function LegacyPanel({
               </>
             )}
             <button
-              onClick={() => patch({ overlays: state.overlays.filter((o) => o.id !== selected.id) })}
+              onClick={() => { begin(); patch({ overlays: state.overlays.filter((o) => o.id !== selected.id) }); end(); }}
               className="text-xs text-text-dark underline"
             >
               Xoá sticker này
@@ -3636,7 +3947,7 @@ function LegacyPanel({
         </div>
         <Slider label="Nét vẽ" value={brush} min={0.005} max={0.06} onChange={setBrush} />
         <button
-          onClick={() => patch({ overlays: state.overlays.filter((o) => o.type !== 'stroke') })}
+          onClick={() => { begin(); patch({ overlays: state.overlays.filter((o) => o.type !== 'stroke') }); end(); }}
           className="text-xs text-text-dark underline"
         >
           Xoá nét đã vẽ
@@ -3653,7 +3964,7 @@ function LegacyPanel({
           {FRAMES.map((f) => (
             <button
               key={f.id}
-              onClick={() => patch({ frame: f.id })}
+              onClick={() => { begin(); patch({ frame: f.id }); end(); }}
               className={`rounded-xl border px-2 py-3 text-[11px] font-semibold ${
                 state.frame === f.id ? 'border-pink-400 bg-pink-50 text-pink-600' : 'border-pink-100 bg-white'
               }`}
@@ -3670,7 +3981,7 @@ function LegacyPanel({
 
         <div className="flex flex-wrap gap-2">
           <button
-            onClick={() => patch({ template: { ...state.template, id: null } })}
+            onClick={() => { begin(); patch({ template: { ...state.template, id: null } }); end(); }}
             className={`rounded-xl border px-3 py-2 text-[11px] font-semibold ${
               state.template.id === null
                 ? 'border-pink-400 bg-pink-50 text-pink-600'
@@ -3683,7 +3994,7 @@ function LegacyPanel({
           {TEMPLATE_DEFS.map((template) => (
             <button
               key={template.id}
-              onClick={() => patch({ template: { ...state.template, id: template.id } })}
+              onClick={() => { begin(); patch({ template: { ...state.template, id: template.id } }); end(); }}
               className={`rounded-xl border px-3 py-2 text-[11px] font-semibold ${
                 state.template.id === template.id
                   ? 'border-pink-400 bg-pink-50 text-pink-600'
@@ -3702,6 +4013,10 @@ function LegacyPanel({
               type="text"
               placeholder="Tiêu đề tạp chí"
               value={state.template.title}
+              // VÒNG 76 (feat): gõ chữ là 1 phiên sửa — commit 1 mục undo
+              // khi rời ô nhập, thay vì 1 mục/ký tự.
+              onFocus={begin}
+              onBlur={end}
               onChange={(e) =>
                 patch({ template: { ...state.template, title: e.target.value } })
               }
@@ -3711,6 +4026,9 @@ function LegacyPanel({
               type="text"
               placeholder="Caption"
               value={state.template.caption}
+              // VÒNG 76 (feat): như ô tiêu đề — 1 phiên gõ = 1 mục undo.
+              onFocus={begin}
+              onBlur={end}
               onChange={(e) =>
                 patch({ template: { ...state.template, caption: e.target.value } })
               }
@@ -3720,7 +4038,11 @@ function LegacyPanel({
                 <button
                   key={c}
                   aria-label={`Chọn màu ${c}`}
-                  onClick={() => patch({ template: { ...state.template, accent: c } })}
+                  onClick={() => {
+                    begin();
+                    patch({ template: { ...state.template, accent: c } });
+                    end();
+                  }}
                   className={`h-8 w-8 rounded-full border-2 shadow-soft ${
                     state.template.accent === c ? 'border-pink-500' : 'border-white'
                   }`}

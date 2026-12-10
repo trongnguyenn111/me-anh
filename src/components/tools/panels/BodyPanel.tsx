@@ -76,7 +76,12 @@ export default function BodyPanel({ state, patch, begin, end, hairStatus }: Pane
           type="checkbox"
           checked={body.lockBackground}
           disabled={!hasPersonMask}
-          onChange={(e) => patch({ body: { ...body, lockBackground: e.target.checked } })}
+          onChange={(e) => {
+            // VÒNG 76 (feat): khoá nền là 1 thay đổi rời — 1 mục undo.
+            begin();
+            patch({ body: { ...body, lockBackground: e.target.checked } });
+            end();
+          }}
           className="h-5 w-9 appearance-none rounded-full bg-pink-200 transition checked:bg-pink-500 disabled:opacity-40"
         />
       </label>

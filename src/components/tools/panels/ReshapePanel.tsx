@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 import type { LiquifyState, ReshapeState } from '../../../lib/engine/types';
 
 type SavedFace = {
@@ -31,6 +32,8 @@ function Slider({
   step?: number;
   formatValue?: (v: number) => string;
 }) {
+  // VÒNG 76 (feat): như Slider dùng chung.
+  const undo = useSliderUndo(onStart, onEnd);
   const percentage = ((value - min) / (max - min)) * 100;
 
   return (
@@ -52,9 +55,12 @@ function Slider({
         step={step}
         value={value}
         style={{ ['--pct' as string]: `${percentage}%` }}
-        onPointerDown={onStart}
-        onPointerUp={onEnd}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onPointerDown={undo.onPointerDown}
+        onPointerUp={undo.onPointerUp}
+        onPointerCancel={undo.onPointerCancel}
+        onLostPointerCapture={undo.onLostPointerCapture}
+        onBlur={undo.onBlur}
+        onChange={(e) => undo.change(() => onChange(Number(e.target.value)))}
       />
     </div>
   );

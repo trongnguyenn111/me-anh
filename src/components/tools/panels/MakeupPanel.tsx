@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 import {
   BLUSH_COLORS,
   EYESHADOW_COLORS,
@@ -35,6 +36,8 @@ function Slider({
   onStart?: () => void;
   onEnd?: () => void;
 }) {
+  // VÒNG 76 (feat): như Slider dùng chung.
+  const undo = useSliderUndo(onStart, onEnd);
   return (
     <div className="mb-1">
       <div className="flex items-center justify-between text-xs font-medium text-text-dark">
@@ -47,9 +50,12 @@ function Slider({
         max={1}
         step={0.01}
         value={value}
-        onPointerDown={onStart}
-        onPointerUp={onEnd}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onPointerDown={undo.onPointerDown}
+        onPointerUp={undo.onPointerUp}
+        onPointerCancel={undo.onPointerCancel}
+        onLostPointerCapture={undo.onLostPointerCapture}
+        onBlur={undo.onBlur}
+        onChange={(e) => undo.change(() => onChange(Number(e.target.value)))}
       />
     </div>
   );
@@ -138,6 +144,21 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
     });
   };
 
+  // VÒNG 76 (feat): các nút bấm rời (chọn màu, bật/tắt, combo...) gọi qua
+  // wrapper này để để lại 1 mục undo; slider vẫn gọi updateMakeup /
+  // setPerEye trực tiếp với onStart/onEnd của Slider nên 1 lần kéo chỉ
+  // ra 1 mục (wrapper mà gọi từ onChange của slider sẽ tách nhỏ — cấm).
+  const applyMakeupClick = (next: MakeupState) => {
+    begin();
+    updateMakeup(next);
+    end();
+  };
+  const setPerEyeClick = (side: PerEyeSide, p: PerEyePatch) => {
+    begin();
+    setPerEye(side, p);
+    end();
+  };
+
   const tabs: { id: MakeupTab; label: string }[] = [
     { id: 'son', label: 'Son môi' },
     { id: 'ma', label: 'Má hồng' },
@@ -190,7 +211,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             className={`rounded-full border px-2 py-1 text-xs ${
               eye.eyeshadow === null ? 'border-pink-400 bg-pink-50 text-pink-600' : 'border-pink-100'
             }`}
-            onClick={() => setPerEye(side, { eyeshadow: null })}
+            onClick={() => setPerEyeClick(side, { eyeshadow: null })}
           >
             Không phấn
           </button>
@@ -205,7 +226,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
               }`}
               style={{ backgroundColor: color }}
               onClick={() =>
-                setPerEye(side, {
+                setPerEyeClick(side, {
                   eyeshadow: color,
                   eyeshadowIntensity: eye.eyeshadowIntensity || 0.5,
                 })
@@ -326,7 +347,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
                 key={style}
                 type="button"
                 onClick={() =>
-                  updateMakeup({
+                  applyMakeupClick({
                     ...makeup,
                     lipstick: { ...makeup.lipstick, on: true, style },
                   })
@@ -343,7 +364,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             columns={8}
             size="h-8 w-8"
             onSelect={(color) =>
-              updateMakeup({
+              applyMakeupClick({
                 ...makeup,
                 lipstick: { ...makeup.lipstick, on: true, color },
               })
@@ -365,7 +386,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             type="button"
             className="rounded-full border border-pink-200 px-3 py-1 text-xs"
             onClick={() =>
-              updateMakeup({
+              applyMakeupClick({
                 ...makeup,
                 lipstick: { ...makeup.lipstick, on: false },
               })
@@ -384,7 +405,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             columns={6}
             size="h-9 w-9"
             onSelect={(color) =>
-              updateMakeup({ ...makeup, blush: { ...makeup.blush, on: true, color } })
+              applyMakeupClick({ ...makeup, blush: { ...makeup.blush, on: true, color } })
             }
           />
           <Slider
@@ -413,7 +434,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
                 key={position}
                 type="button"
                 onClick={() =>
-                  updateMakeup({
+                  applyMakeupClick({
                     ...makeup,
                     blushPosition: position,
                     blush: { ...makeup.blush, on: true },
@@ -450,7 +471,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             type="button"
             className="rounded-full border border-pink-200 px-3 py-1 text-xs"
             onClick={() =>
-              updateMakeup({
+              applyMakeupClick({
                 ...makeup,
                 eyeliner: { ...makeup.eyeliner, on: false },
               })
@@ -476,7 +497,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             type="button"
             className="rounded-full border border-pink-200 px-3 py-1 text-xs"
             onClick={() =>
-              updateMakeup({ ...makeup, lashes: { ...makeup.lashes, on: false } })
+              applyMakeupClick({ ...makeup, lashes: { ...makeup.lashes, on: false } })
             }
           >
             Tắt
@@ -492,7 +513,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             columns={8}
             size="h-8 w-8"
             onSelect={(color) =>
-              updateMakeup({
+              applyMakeupClick({
                 ...makeup,
                 eyeshadow: { ...makeup.eyeshadow, on: true, color },
               })
@@ -531,7 +552,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             type="button"
             className="rounded-full border border-pink-200 px-3 py-1 text-xs"
             onClick={() =>
-              updateMakeup({
+              applyMakeupClick({
                 ...makeup,
                 highlight: { ...makeup.highlight, on: false },
               })
@@ -560,7 +581,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             type="button"
             className="rounded-full border border-pink-200 px-3 py-1 text-xs"
             onClick={() =>
-              updateMakeup({
+              applyMakeupClick({
                 ...makeup,
                 contour: { ...makeup.contour, on: false },
               })
@@ -586,7 +607,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
                 key={style}
                 type="button"
                 onClick={() =>
-                  updateMakeup({
+                  applyMakeupClick({
                     ...makeup,
                     browStyle: style,
                     brows: { ...makeup.brows, on: true },
@@ -604,7 +625,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             columns={6}
             size="h-9 w-9"
             onSelect={(color) =>
-              updateMakeup({ ...makeup, brows: { ...makeup.brows, on: true, color } })
+              applyMakeupClick({ ...makeup, brows: { ...makeup.brows, on: true, color } })
             }
           />
           <Slider
@@ -623,7 +644,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             type="button"
             className="rounded-full border border-pink-200 px-3 py-1 text-xs"
             onClick={() =>
-              updateMakeup({ ...makeup, brows: { ...makeup.brows, on: false } })
+              applyMakeupClick({ ...makeup, brows: { ...makeup.brows, on: false } })
             }
           >
             Tắt lông mày
@@ -640,7 +661,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             columns={8}
             size="h-8 w-8"
             onSelect={(color) =>
-              updateMakeup({ ...makeup, lens: { ...makeup.lens, on: true, color } })
+              applyMakeupClick({ ...makeup, lens: { ...makeup.lens, on: true, color } })
             }
           />
           <Slider
@@ -655,7 +676,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
           <button
             type="button"
             className="rounded-full border border-pink-200 px-3 py-1 text-xs"
-            onClick={() => updateMakeup({ ...makeup, lens: { ...makeup.lens, on: false } })}
+            onClick={() => applyMakeupClick({ ...makeup, lens: { ...makeup.lens, on: false } })}
           >
             Tắt lens
           </button>
@@ -676,7 +697,7 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             type="button"
             className="rounded-full border border-pink-200 px-3 py-1 text-xs"
             onClick={() =>
-              updateMakeup({ ...makeup, aegyoSal: { ...makeup.aegyoSal, on: false } })
+              applyMakeupClick({ ...makeup, aegyoSal: { ...makeup.aegyoSal, on: false } })
             }
           >
             Tắt bọng mắt
@@ -691,10 +712,10 @@ export default function MakeupPanel({ state, patch, begin, end, faceState }: Pan
             className="w-full rounded-lg border border-pink-200 px-3 py-2 text-sm"
             onClick={() => {
               if (makeup.perEye) {
-                updateMakeup({ ...makeup, perEye: null });
+                applyMakeupClick({ ...makeup, perEye: null });
                 return;
               }
-              updateMakeup({
+              applyMakeupClick({
                 ...makeup,
                 perEye: {
                   left: {

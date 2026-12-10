@@ -63,7 +63,11 @@ export default function OneTapPanel({ state, patch, begin, end, brush, setBrush,
       <div className="mb-2 flex gap-2">
         <button
           type="button"
-          onClick={() => patch({ oneTapMode: 'spot' })}
+          onClick={() => {
+            begin();
+            patch({ oneTapMode: 'spot' });
+            end();
+          }}
           className={`flex-1 rounded-xl px-3 py-1.5 text-xs font-semibold ${
             mode === 'spot' ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
           }`}
@@ -72,7 +76,11 @@ export default function OneTapPanel({ state, patch, begin, end, brush, setBrush,
         </button>
         <button
           type="button"
-          onClick={() => patch({ oneTapMode: 'object' })}
+          onClick={() => {
+            begin();
+            patch({ oneTapMode: 'object' });
+            end();
+          }}
           className={`flex-1 rounded-xl px-3 py-1.5 text-xs font-semibold ${
             mode === 'object' ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
           }`}
@@ -96,6 +104,8 @@ export default function OneTapPanel({ state, patch, begin, end, brush, setBrush,
             max={96}
             step={1}
             format={(v) => `${Math.round(v)}px`}
+            onStart={begin}
+            onEnd={end}
             onChange={(v) => patch({ oneTapObjectRadius: v / 320 })}
           />
         </>

@@ -1,19 +1,25 @@
 import { ART_STYLE_DEFS } from '../../../lib/engine/art';
 import type { EditState } from '../../../lib/engine/types';
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 
 export default function ArtPanel({ state, patch, begin, end }: PanelProps) {
+  // VÒNG 76 (feat): undo cho thanh cường độ.
+  const undo = useSliderUndo(begin, end);
   const selectedStyle = ART_STYLE_DEFS.find(
     (definition) => definition.id === state.art.style,
   );
 
   const selectStyle = (style: EditState['art']['style']) => {
+    // VÒNG 76 (feat): chọn style là 1 thay đổi rời — để lại 1 mục undo.
+    begin();
     patch({
       art: {
         style,
         intensity: state.art.intensity,
       },
     });
+    end();
   };
 
   return (
@@ -67,15 +73,20 @@ export default function ArtPanel({ state, patch, begin, end }: PanelProps) {
             max={100}
             step={1}
             value={Math.round(state.art.intensity * 100)}
-            onPointerDown={begin}
-            onPointerUp={end}
+            onPointerDown={undo.onPointerDown}
+            onPointerUp={undo.onPointerUp}
+            onPointerCancel={undo.onPointerCancel}
+            onLostPointerCapture={undo.onLostPointerCapture}
+            onBlur={undo.onBlur}
             onChange={(event) =>
-              patch({
-                art: {
-                  style: state.art.style,
-                  intensity: Number(event.target.value) / 100,
-                },
-              })
+              undo.change(() =>
+                patch({
+                  art: {
+                    style: state.art.style,
+                    intensity: Number(event.target.value) / 100,
+                  },
+                }),
+              )
             }
           />
         </>

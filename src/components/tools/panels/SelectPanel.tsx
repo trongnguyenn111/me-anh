@@ -23,7 +23,10 @@ export default function SelectPanel({
   const sel = state.selection;
   const hasMask = selectionStatus === 'ready';
   const setMode = (mode: typeof sel.mode) => {
+    // VÒNG 76 (feat): đổi chế độ chọn vùng là 1 thay đổi rời — 1 mục undo.
+    begin();
     patch({ selection: { ...sel, on: true, mode } });
+    end();
   };
   return (
     <>
@@ -94,7 +97,11 @@ export default function SelectPanel({
                 {RECOLOR_COLORS.map((c) => (
                   <button
                     key={c}
-                    onClick={() => patch({ selection: { ...sel, on: true, color: c } })}
+                    onClick={() => {
+                      begin();
+                      patch({ selection: { ...sel, on: true, color: c } });
+                      end();
+                    }}
                     className={`h-8 w-8 rounded-full border-2 ${sel.color === c ? 'border-pink-500' : 'border-white'} shadow-soft`}
                     style={{ background: c }}
                     aria-label={c}
@@ -111,7 +118,11 @@ export default function SelectPanel({
             nên tách nền trước hoặc sau khi dời vùng, không bật cùng lúc.
           </p>
           <button
-            onClick={() => patch({ selection: { on: false, mode: 'move', dx: 0, dy: 0, scale: 1, color: '#3b82f6', intensity: 80 } })}
+            onClick={() => {
+              begin();
+              patch({ selection: { on: false, mode: 'move', dx: 0, dy: 0, scale: 1, color: '#3b82f6', intensity: 80 } });
+              end();
+            }}
             className="text-xs text-text-dark underline"
           >
             Đặt lại vùng chọn

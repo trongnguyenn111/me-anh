@@ -1,4 +1,5 @@
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 import { IPHONE_STYLES, type IPhoneStyleId } from '../../../lib/engine/iphone';
 
 const sliderClassName = 'w-full accent-pink-500';
@@ -21,13 +22,18 @@ export default function IPhonePanel({
         )?.[1];
 
   const selectStyle = (style: IPhoneStyleId | 'off') => {
+    // VÒNG 76 (feat): chọn style là 1 thay đổi rời — 1 mục undo.
+    begin();
     patch({
       iphone: {
         ...state.iphone,
         style,
       },
     });
+    end();
   };
+  // VÒNG 76 (feat): undo cho 3 thanh trượt (cường độ / flash / chân dung).
+  const undo = useSliderUndo(begin, end);
 
   return (
     <div>
@@ -85,15 +91,19 @@ export default function IPhonePanel({
             step={1}
             value={Math.round(state.iphone.intensity * 100)}
             onChange={(event) =>
-              patch({
+              undo.change(() =>
+                patch({
                 iphone: {
                   ...state.iphone,
                   intensity: Number(event.target.value) / 100,
                 },
-              })
+                }))
             }
-            onPointerDown={begin}
-            onPointerUp={end}
+            onPointerDown={undo.onPointerDown}
+            onPointerUp={undo.onPointerUp}
+            onPointerCancel={undo.onPointerCancel}
+            onLostPointerCapture={undo.onLostPointerCapture}
+            onBlur={undo.onBlur}
           />
 
           <label className={titleClassName} htmlFor="iphone-flash">
@@ -108,15 +118,19 @@ export default function IPhonePanel({
             step={1}
             value={Math.round(state.iphone.flash * 100)}
             onChange={(event) =>
-              patch({
+              undo.change(() =>
+                patch({
                 iphone: {
                   ...state.iphone,
                   flash: Number(event.target.value) / 100,
                 },
-              })
+                }))
             }
-            onPointerDown={begin}
-            onPointerUp={end}
+            onPointerDown={undo.onPointerDown}
+            onPointerUp={undo.onPointerUp}
+            onPointerCancel={undo.onPointerCancel}
+            onLostPointerCapture={undo.onLostPointerCapture}
+            onBlur={undo.onBlur}
           />
 
           <label className={titleClassName} htmlFor="iphone-portrait">
@@ -131,15 +145,19 @@ export default function IPhonePanel({
             step={1}
             value={Math.round(state.iphone.portrait * 100)}
             onChange={(event) =>
-              patch({
+              undo.change(() =>
+                patch({
                 iphone: {
                   ...state.iphone,
                   portrait: Number(event.target.value) / 100,
                 },
-              })
+                }))
             }
-            onPointerDown={begin}
-            onPointerUp={end}
+            onPointerDown={undo.onPointerDown}
+            onPointerUp={undo.onPointerUp}
+            onPointerCancel={undo.onPointerCancel}
+            onLostPointerCapture={undo.onLostPointerCapture}
+            onBlur={undo.onBlur}
           />
 
           <p className="mb-3 text-[11px] text-text-dark/60">

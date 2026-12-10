@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 import { RotateCcw } from 'lucide-react';
 import type { AdjustState, CurvePoint } from '../../../lib/engine/types';
 import { HSL_CHANNEL_LABELS, HSL_CHANNEL_COLORS } from '../../../lib/engine/types';
@@ -365,6 +366,8 @@ export default function AdjustPanel({
   );
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [hslCh, setHslCh] = useState(0);
+  // VÒNG 76 (feat): undo cho 3 thanh trượt (sliderRow / HSL / cỡ cọ).
+  const undo = useSliderUndo(begin, end);
 
   useEffect(() => {
     onLocalBrushChange?.(toolId === 'local');
@@ -516,16 +519,20 @@ export default function AdjustPanel({
           step={1}
           value={val * 100}
           style={{ ['--pct' as string]: `${pct}%` }}
-          onPointerDown={begin}
-          onPointerUp={end}
-          onPointerCancel={end}
+          onPointerDown={undo.onPointerDown}
+          onPointerUp={undo.onPointerUp}
+          onPointerCancel={undo.onPointerCancel}
+          onLostPointerCapture={undo.onLostPointerCapture}
+          onBlur={undo.onBlur}
           onChange={(e) =>
-            patch({
-              adjust: {
-                ...state.adjust,
-                [key]: Number(e.target.value) / 100,
-              },
-            })
+            undo.change(() =>
+              patch({
+                adjust: {
+                  ...state.adjust,
+                  [key]: Number(e.target.value) / 100,
+                },
+              }),
+            )
           }
           className="min-w-0 flex-1"
         />
@@ -570,15 +577,19 @@ export default function AdjustPanel({
           step={1}
           value={val}
           style={{ ['--pct' as string]: `${pct}%` }}
-          onPointerDown={begin}
-          onPointerUp={end}
-          onPointerCancel={end}
-          onChange={(e) => {
-            const next = state.adjust.hslChannels.map((c, i) =>
-              i === idx ? { ...c, [field]: Number(e.target.value) } : c
-            );
-            patch({ adjust: { ...state.adjust, hslChannels: next } });
-          }}
+          onPointerDown={undo.onPointerDown}
+          onPointerUp={undo.onPointerUp}
+          onPointerCancel={undo.onPointerCancel}
+          onLostPointerCapture={undo.onLostPointerCapture}
+          onBlur={undo.onBlur}
+          onChange={(e) =>
+            undo.change(() => {
+              const next = state.adjust.hslChannels.map((c, i) =>
+                i === idx ? { ...c, [field]: Number(e.target.value) } : c
+              );
+              patch({ adjust: { ...state.adjust, hslChannels: next } });
+            })
+          }
           className="min-w-0 flex-1"
         />
         <button
@@ -699,11 +710,15 @@ export default function AdjustPanel({
           step={1}
           value={Math.round(state.adjust.localBrushRadius * 100)}
           style={{ ['--pct' as string]: `${((Math.round(state.adjust.localBrushRadius * 100) - 3) / 27) * 100}%` }}
-          onPointerDown={begin}
-          onPointerUp={end}
-          onPointerCancel={end}
+          onPointerDown={undo.onPointerDown}
+          onPointerUp={undo.onPointerUp}
+          onPointerCancel={undo.onPointerCancel}
+          onLostPointerCapture={undo.onLostPointerCapture}
+          onBlur={undo.onBlur}
           onChange={(e) =>
-            patch({ adjust: { ...state.adjust, localBrushRadius: Number(e.target.value) / 100 } })
+            undo.change(() =>
+              patch({ adjust: { ...state.adjust, localBrushRadius: Number(e.target.value) / 100 } }),
+            )
           }
           className="min-w-0 flex-1"
         />

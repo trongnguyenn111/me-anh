@@ -40,24 +40,45 @@ export default function Admin({ onBack }: { onBack: () => void }) {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [usersTotal, setUsersTotal] = useState(0);
   const [busy, setBusy] = useState(false);
+  // V74 feat (1+2): lỗi tải từng danh sách + phản hồi cấp premium.
+  const [loadErrors, setLoadErrors] = useState<{ profiles?: string; orders?: string; plans?: string }>({});
+  const [grantingId, setGrantingId] = useState<string | null>(null);
+  const [grantMsg, setGrantMsg] = useState<{ id: string; text: string } | null>(null);
+  const [grantError, setGrantError] = useState<string | null>(null);
 
+  const errText = (err: unknown) => (err instanceof Error && err.message ? err.message : 'Không tải được dữ liệu.');
+
+  // V74 feat (2): 3 danh sách tải ĐỘC LẬP — lỗi cái nào chỉ trắng cái đó,
+  // hiện thông báo ở đúng tab đó. Khi tải thành công hành vi không đổi.
   const load = async () => {
     setBusy(true);
-    try {
-      const [p, o, pl] = await Promise.all([
-        profilesApi.listAll(100),
-        ordersApi.all(100),
-        plansApi.list(),
-      ]);
-      setProfiles(p.items);
-      setUsersTotal(p.totalItems);
-      setOrders(o.items);
-      setPlans(pl.items);
-    } catch {
-      /* ignore */
-    } finally {
-      setBusy(false);
+    setLoadErrors({});
+    const [pRes, oRes, plRes] = await Promise.allSettled([
+      profilesApi.listAll(100),
+      ordersApi.all(100),
+      plansApi.list(),
+    ]);
+    if (pRes.status === 'fulfilled') {
+      setProfiles(pRes.value.items);
+      setUsersTotal(pRes.value.totalItems);
+    } else {
+      setProfiles([]);
+      setUsersTotal(0);
+      setLoadErrors((e) => ({ ...e, profiles: errText(pRes.reason) }));
     }
+    if (oRes.status === 'fulfilled') {
+      setOrders(oRes.value.items);
+    } else {
+      setOrders([]);
+      setLoadErrors((e) => ({ ...e, orders: errText(oRes.reason) }));
+    }
+    if (plRes.status === 'fulfilled') {
+      setPlans(plRes.value.items);
+    } else {
+      setPlans([]);
+      setLoadErrors((e) => ({ ...e, plans: errText(plRes.reason) }));
+    }
+    setBusy(false);
   };
 
   useEffect(() => {
@@ -70,26 +91,45 @@ export default function Admin({ onBack }: { onBack: () => void }) {
   );
   const pending = orders.filter((o) => o.status === 'pending');
   const premiumCount = profiles.filter((p) => p.plan !== 'free').length;
+  // Cùng logic computePremium trong store.tsx: monthly/yearly chỉ premium
+  // khi plan_expires còn hạn (trống = không premium).
+  const isProfilePremium = (p: Profile) =>
+    p.plan !== 'free' && !!p.plan_expires && new Date(p.plan_expires).getTime() > Date.now();
 
+  // V76 feat2 (NV1): approve phải BÁO LỖI — trước đây không có catch nên
+  // ordersApi/profilesApi lỗi thì im lặng (promise rejection không ai bắt),
+  // đơn vẫn "Chờ duyệt" mà admin không biết vì sao. Bắt riêng từng bước
+  // (cập nhật đơn → cấp gói) theo đúng mẫu setGrantError của setUserPlan.
   const approve = async (order: Order) => {
     if (!isAdmin) return;
     setBusy(true);
+    setGrantError(null);
     try {
       const plan = plans.find((p) => p.code === order.plan_code);
       const days = plan?.days || (order.plan_code === 'yearly' ? 365 : 30);
       const start = new Date();
       const end = new Date(start.getTime() + days * 86400000);
-      await ordersApi.update(order.id, {
-        status: 'active',
-        started: start.toISOString(),
-        expires: end.toISOString(),
-      });
+      try {
+        await ordersApi.update(order.id, {
+          status: 'active',
+          started: start.toISOString(),
+          expires: end.toISOString(),
+        });
+      } catch (err) {
+        setGrantError(`Không cập nhật được đơn hàng: ${errText(err)}`);
+        return;
+      }
       const prof = profiles.find((p) => p.user === order.user);
       if (prof) {
-        await profilesApi.update(prof.id, {
-          plan: order.plan_code === 'yearly' ? 'yearly' : 'monthly',
-          plan_expires: end.toISOString(),
-        });
+        try {
+          await profilesApi.update(prof.id, {
+            plan: order.plan_code === 'yearly' ? 'yearly' : 'monthly',
+            plan_expires: end.toISOString(),
+          });
+        } catch (err) {
+          setGrantError(`Không cấp được gói cho tài khoản: ${errText(err)}`);
+          return;
+        }
       }
       await load();
       await refresh();
@@ -110,6 +150,7 @@ export default function Admin({ onBack }: { onBack: () => void }) {
 
   const setUserPlan = async (prof: Profile, plan: 'free' | 'monthly' | 'yearly') => {
     setBusy(true);
+    setGrantError(null);
     try {
       const expires =
         plan === 'free'
@@ -117,8 +158,35 @@ export default function Admin({ onBack }: { onBack: () => void }) {
           : new Date(Date.now() + (plan === 'yearly' ? 365 : 30) * 86400000).toISOString();
       await profilesApi.update(prof.id, { plan, plan_expires: expires });
       await load();
+    } catch (err) {
+      setGrantError(err instanceof Error && err.message ? err.message : 'Không đổi được gói. Vui lòng thử lại.');
     } finally {
       setBusy(false);
+    }
+  };
+
+  // V74 feat (1): cấp premium trực tiếp, không cần chờ đơn hàng.
+  // Chọn tài khoản → chọn gói tháng (30 ngày) / năm (365 ngày) → cập nhật
+  // profile qua profilesApi.update (plan + plan_expires tính từ hôm nay).
+  // Chỉ admin thấy nút (toàn trang đã chặn !isAdmin ở trên).
+  const grantPremium = async (prof: Profile, plan: 'monthly' | 'yearly') => {
+    if (!isAdmin) return;
+    const days = plan === 'yearly' ? 365 : 30;
+    const end = new Date(Date.now() + days * 86400000);
+    setGrantingId(prof.id);
+    setGrantMsg(null);
+    setGrantError(null);
+    try {
+      await profilesApi.update(prof.id, { plan, plan_expires: end.toISOString() });
+      await load();
+      setGrantMsg({
+        id: prof.id,
+        text: `Đã cấp ${plan === 'yearly' ? 'Gói năm' : 'Gói tháng'} — hết hạn ${end.toLocaleDateString('vi-VN')}.`,
+      });
+    } catch (err) {
+      setGrantError(err instanceof Error && err.message ? err.message : 'Không cấp được premium. Vui lòng thử lại.');
+    } finally {
+      setGrantingId(null);
     }
   };
 
@@ -176,6 +244,13 @@ export default function Admin({ onBack }: { onBack: () => void }) {
 
       {tab === 'stats' && (
         <div className="grid grid-cols-2 gap-3">
+          {(loadErrors.profiles || loadErrors.orders || loadErrors.plans) && (
+            <div className="card-soft col-span-2 border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-700">
+              {loadErrors.profiles && <p>Không tải được người dùng: {loadErrors.profiles}</p>}
+              {loadErrors.orders && <p>Không tải được đơn hàng: {loadErrors.orders}</p>}
+              {loadErrors.plans && <p>Không tải được gói: {loadErrors.plans}</p>}
+            </div>
+          )}
           <StatCard icon={<Users size={16} />} label="Người dùng" value={String(usersTotal)} />
           <StatCard icon={<Shield size={16} />} label="Khách Premium" value={String(premiumCount)} />
           <StatCard icon={<CreditCard size={16} />} label="Doanh thu" value={`${revenue.toLocaleString('vi-VN')}đ`} />
@@ -195,6 +270,16 @@ export default function Admin({ onBack }: { onBack: () => void }) {
 
       {tab === 'orders' && (
         <div className="space-y-2">
+          {loadErrors.orders && (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[11px] text-rose-700">
+              Không tải được đơn hàng: {loadErrors.orders}
+            </div>
+          )}
+          {grantError && (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[11px] text-rose-700">
+              {grantError}
+            </div>
+          )}
           {orders.length === 0 && <p className="text-xs text-text-dark">Chưa có đơn nào.</p>}
           {orders.map((o) => {
             const prof = profiles.find((p) => p.user === o.user);
@@ -240,32 +325,83 @@ export default function Admin({ onBack }: { onBack: () => void }) {
 
       {tab === 'users' && (
         <div className="space-y-2">
-          {profiles.map((p) => (
-            <div key={p.id} className="card-soft flex items-center justify-between gap-2 p-3">
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold">
-                  {p.displayName} {p.role === 'admin' && <span className="text-pink-500">· admin</span>}
-                </p>
-                <p className="truncate text-[10px] text-text-dark">
-                  {p.email || p.user.slice(0, 10)} · {p.plan === 'free' ? 'Free' : p.plan === 'yearly' ? 'Gói năm' : 'Gói tháng'}
-                </p>
-              </div>
-              <select
-                value={p.plan || 'free'}
-                onChange={(e) => void setUserPlan(p, e.target.value as 'free' | 'monthly' | 'yearly')}
-                className="rounded-full border border-pink-100 bg-white px-2 py-1 text-[10px] font-semibold"
-              >
-                <option value="free">Free</option>
-                <option value="monthly">Tháng</option>
-                <option value="yearly">Năm</option>
-              </select>
+          {loadErrors.profiles && (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[11px] text-rose-700">
+              Không tải được người dùng: {loadErrors.profiles}
             </div>
-          ))}
-          {!profiles.length && <p className="text-xs text-text-dark">Chưa có người dùng.</p>}
+          )}
+          {grantError && (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[11px] text-rose-700">
+              {grantError}
+            </div>
+          )}
+          {profiles.map((p) => {
+            const premium = isProfilePremium(p);
+            return (
+              <div key={p.id} className="card-soft space-y-2 p-3">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold">
+                    {p.displayName} {p.role === 'admin' && <span className="text-pink-500">· admin</span>}
+                  </p>
+                  <p className="truncate text-[10px] text-text-dark">
+                    {p.email || p.user.slice(0, 10)} · {p.plan === 'free' ? 'Free' : p.plan === 'yearly' ? 'Gói năm' : 'Gói tháng'}
+                  </p>
+                  {premium && p.plan_expires && (
+                    <p className="mt-0.5 text-[10px] font-semibold text-emerald-600">
+                      Đã cấp Premium · Hết hạn: {new Date(p.plan_expires).toLocaleDateString('vi-VN')}
+                    </p>
+                  )}
+                  {p.plan !== 'free' && !premium && (
+                    <p className="mt-0.5 text-[10px] font-semibold text-amber-600">
+                      Gói đã hết hạn{ p.plan_expires ? ` (${new Date(p.plan_expires).toLocaleDateString('vi-VN')})` : ''} — chưa phải Premium
+                    </p>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => void grantPremium(p, 'monthly')}
+                    disabled={grantingId === p.id}
+                    className="btn btn-primary flex-1 !min-h-[38px] !text-[11px]"
+                  >
+                    {grantingId === p.id ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Cấp tháng
+                  </button>
+                  <button
+                    onClick={() => void grantPremium(p, 'yearly')}
+                    disabled={grantingId === p.id}
+                    className="btn btn-primary flex-1 !min-h-[38px] !text-[11px]"
+                  >
+                    {grantingId === p.id ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Cấp năm
+                  </button>
+                  {p.plan !== 'free' && (
+                    <button
+                      onClick={() => void setUserPlan(p, 'free')}
+                      disabled={grantingId === p.id}
+                      className="btn btn-ghost !min-h-[38px] !px-3 !text-[11px]"
+                    >
+                      Huỷ
+                    </button>
+                  )}
+                </div>
+                {grantMsg?.id === p.id && (
+                  <p className="rounded-xl bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-700">{grantMsg.text}</p>
+                )}
+              </div>
+            );
+          })}
+          {!profiles.length && !loadErrors.profiles && <p className="text-xs text-text-dark">Chưa có người dùng.</p>}
         </div>
       )}
 
-      {tab === 'plans' && <PlansTab plans={plans} reload={load} />}
+      {tab === 'plans' && (
+        <>
+          {loadErrors.plans && (
+            <div className="mb-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[11px] text-rose-700">
+              Không tải được gói: {loadErrors.plans}
+            </div>
+          )}
+          <PlansTab plans={plans} reload={load} />
+        </>
+      )}
 
       {tab === 'features' && (
         <div className="space-y-2">

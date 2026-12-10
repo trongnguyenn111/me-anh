@@ -1,4 +1,5 @@
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 import {
   OUTPAINT_RATIOS,
   outpaintTargetSize,
@@ -12,6 +13,8 @@ export default function OutpaintPanel({
   renderer,
 }: PanelProps) {
   const ratio = state.outpaint.ratio;
+  // VÒNG 76 (feat): undo cho nút tỉ lệ (auto-commit qua begin/end) + thanh mờ.
+  const undo = useSliderUndo(begin, end);
   const target =
     ratio === 'off'
       ? null
@@ -30,14 +33,16 @@ export default function OutpaintPanel({
           className={`rounded-full bg-pink-50 px-3 py-1.5 text-[11px] font-semibold text-pink-600 ${
             ratio === 'off' ? 'bg-pink-500 text-white' : ''
           }`}
-          onClick={() =>
+          onClick={() => {
+            begin();
             patch({
               outpaint: {
                 ...state.outpaint,
                 ratio: 'off',
               },
-            })
-          }
+            });
+            end();
+          }}
         >
           Tắt
         </button>
@@ -50,14 +55,16 @@ export default function OutpaintPanel({
             className={`rounded-full bg-pink-50 px-3 py-1.5 text-[11px] font-semibold text-pink-600 ${
               ratio === id ? 'bg-pink-500 text-white' : ''
             }`}
-            onClick={() =>
+            onClick={() => {
+              begin();
               patch({
                 outpaint: {
                   ...state.outpaint,
                   ratio: id,
                 },
-              })
-            }
+              });
+              end();
+            }}
           >
             {label}
           </button>
@@ -85,16 +92,21 @@ export default function OutpaintPanel({
             max="100"
             value={state.outpaint.blur * 100}
             className="w-full accent-pink-500"
+            onPointerDown={undo.onPointerDown}
+            onPointerUp={undo.onPointerUp}
+            onPointerCancel={undo.onPointerCancel}
+            onLostPointerCapture={undo.onLostPointerCapture}
+            onBlur={undo.onBlur}
             onChange={(event) =>
-              patch({
-                outpaint: {
-                  ...state.outpaint,
-                  blur: Number(event.currentTarget.value) / 100,
-                },
-              })
+              undo.change(() =>
+                patch({
+                  outpaint: {
+                    ...state.outpaint,
+                    blur: Number(event.currentTarget.value) / 100,
+                  },
+                }),
+              )
             }
-            onPointerDown={begin}
-            onPointerUp={end}
           />
 
           <p className="mb-3 text-[11px] text-text-dark/60">

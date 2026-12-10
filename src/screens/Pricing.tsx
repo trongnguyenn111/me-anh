@@ -20,6 +20,7 @@ export default function Pricing({
   const [busy, setBusy] = useState(false);
   const [myOrders, setMyOrders] = useState<Order[]>([]);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const list = plans.length
     ? plans.filter((p) => p.active !== false).map((p) => ({ code: p.code, name: p.name, price: p.price, days: p.days }))
@@ -34,6 +35,7 @@ export default function Pricing({
     if (!user) return onRequireLogin();
     if (!chosen) return;
     setBusy(true);
+    setError(null);
     try {
       await ordersApi.create({
         user: user.id,
@@ -45,6 +47,8 @@ export default function Pricing({
       setDone(true);
       setChosen(null);
       await refresh();
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : 'Không tạo được đơn. Vui lòng thử lại.');
     } finally {
       setBusy(false);
     }
@@ -99,7 +103,7 @@ export default function Pricing({
                 <span className="fs-small ml-1 font-normal text-text-dark">/ {isYear ? 'năm' : 'tháng'}</span>
               </p>
               <p className="mb-3 text-[11px] text-text-dark">≈ {perMonth.toLocaleString('vi-VN')}đ mỗi tháng · {p.days} ngày</p>
-              <button onClick={() => setChosen(p)} className={`btn w-full ${isYear ? 'btn-primary' : 'btn-ghost'}`}>
+              <button onClick={() => { setChosen(p); setError(null); }} className={`btn w-full ${isYear ? 'btn-primary' : 'btn-ghost'}`}>
                 Chọn gói này
               </button>
             </div>
@@ -194,6 +198,11 @@ export default function Pricing({
               <p className="whitespace-pre-line">{settings.bank_info}</p>
               <p className="mt-2 text-text-dark">Nội dung: {user?.email || 'email'} + {chosen.code}</p>
             </div>
+            {error && (
+              <div className="mb-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
+                Không tạo được đơn: {error}
+              </div>
+            )}
             <button onClick={createOrder} disabled={busy} className="btn btn-primary mb-2 w-full">
               {busy ? <Loader2 size={17} className="animate-spin" /> : <Check size={17} />}
               Tôi đã chuyển khoản

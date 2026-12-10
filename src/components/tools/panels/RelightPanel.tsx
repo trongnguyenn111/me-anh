@@ -1,4 +1,5 @@
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 import { RELIGHT_PRESETS } from '../../../lib/engine/relight';
 
 export default function RelightPanel({ state, patch, begin, end }: PanelProps) {
@@ -6,6 +7,8 @@ export default function RelightPanel({ state, patch, begin, end }: PanelProps) {
     (preset) => preset.id === state.relight.preset,
   );
 
+  // VÒNG 76 (feat): undo cho preset (nút rời) + 3 thanh trượt.
+  const undo = useSliderUndo(begin, end);
   const updateRelight = (value: Partial<typeof state.relight>) => {
     patch({
       relight: {
@@ -29,7 +32,8 @@ export default function RelightPanel({ state, patch, begin, end }: PanelProps) {
               ? 'bg-pink-500 text-white'
               : 'bg-pink-50 text-pink-600'
           }`}
-          onClick={() =>
+          onClick={() => {
+            begin();
             patch({
               relight: {
                 preset: 'off',
@@ -37,8 +41,9 @@ export default function RelightPanel({ state, patch, begin, end }: PanelProps) {
                 x: state.relight.x,
                 y: state.relight.y,
               },
-            })
-          }
+            });
+            end();
+          }}
         >
           Tắt
         </button>
@@ -52,7 +57,8 @@ export default function RelightPanel({ state, patch, begin, end }: PanelProps) {
                 ? 'bg-pink-500 text-white'
                 : 'bg-pink-50 text-pink-600'
             }`}
-            onClick={() =>
+            onClick={() => {
+              begin();
               patch({
                 relight: {
                   preset: preset.id,
@@ -60,8 +66,9 @@ export default function RelightPanel({ state, patch, begin, end }: PanelProps) {
                   x: preset.light[0],
                   y: preset.light[1],
                 },
-              })
-            }
+              });
+              end();
+            }}
           >
             <span className="block">{preset.label}</span>
             <span
@@ -98,13 +105,17 @@ export default function RelightPanel({ state, patch, begin, end }: PanelProps) {
             min="0"
             max="100"
             value={state.relight.intensity * 100}
+            onPointerDown={undo.onPointerDown}
+            onPointerUp={undo.onPointerUp}
+            onPointerCancel={undo.onPointerCancel}
+            onLostPointerCapture={undo.onLostPointerCapture}
+            onBlur={undo.onBlur}
             onChange={(event) =>
-              updateRelight({
-                intensity: Number(event.target.value) / 100,
-              })
+              undo.change(() =>
+                updateRelight({
+                  intensity: Number(event.target.value) / 100,
+                }))
             }
-            onPointerDown={begin}
-            onPointerUp={end}
           />
 
           <label
@@ -120,13 +131,17 @@ export default function RelightPanel({ state, patch, begin, end }: PanelProps) {
             min="0"
             max="100"
             value={state.relight.x * 100}
+            onPointerDown={undo.onPointerDown}
+            onPointerUp={undo.onPointerUp}
+            onPointerCancel={undo.onPointerCancel}
+            onLostPointerCapture={undo.onLostPointerCapture}
+            onBlur={undo.onBlur}
             onChange={(event) =>
-              updateRelight({
-                x: Number(event.target.value) / 100,
-              })
+              undo.change(() =>
+                updateRelight({
+                  x: Number(event.target.value) / 100,
+                }))
             }
-            onPointerDown={begin}
-            onPointerUp={end}
           />
 
           <label
@@ -142,13 +157,17 @@ export default function RelightPanel({ state, patch, begin, end }: PanelProps) {
             min="0"
             max="100"
             value={state.relight.y * 100}
+            onPointerDown={undo.onPointerDown}
+            onPointerUp={undo.onPointerUp}
+            onPointerCancel={undo.onPointerCancel}
+            onLostPointerCapture={undo.onLostPointerCapture}
+            onBlur={undo.onBlur}
             onChange={(event) =>
-              updateRelight({
-                y: Number(event.target.value) / 100,
-              })
+              undo.change(() =>
+                updateRelight({
+                  y: Number(event.target.value) / 100,
+                }))
             }
-            onPointerDown={begin}
-            onPointerUp={end}
           />
 
           <p className="mb-3 text-[11px] text-text-dark/60">

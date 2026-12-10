@@ -33,7 +33,10 @@ export default function ColorMatchPanel({ state, patch, begin, end }: PanelProps
         setLoadError('Ảnh mẫu quá nhỏ hoặc chỉ có 1 màu nên không copy được tông màu.');
         return;
       }
+      // VÒNG 76 (feat): nạp ảnh mẫu xong là 1 thay đổi rời — 1 mục undo.
+      begin();
       update({ refImage: url, on: true });
+      end();
     };
     reader.onerror = () => {
       setLoadError('Không đọc được file ảnh mẫu.');
@@ -43,7 +46,10 @@ export default function ColorMatchPanel({ state, patch, begin, end }: PanelProps
 
   const onRemove = () => {
     setLoadError(null);
+    // VÒNG 76 (feat): xoá ảnh mẫu là 1 thay đổi rời — 1 mục undo.
+    begin();
     update({ refImage: null, on: false });
+    end();
   };
 
   return (
@@ -80,7 +86,11 @@ export default function ColorMatchPanel({ state, patch, begin, end }: PanelProps
               className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${
                 cm.on ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
               }`}
-              onClick={() => update({ on: !cm.on })}
+              onClick={() => {
+                begin();
+                update({ on: !cm.on });
+                end();
+              }}
             >
               {cm.on ? 'Đang bật' : 'Đã tắt'}
             </button>

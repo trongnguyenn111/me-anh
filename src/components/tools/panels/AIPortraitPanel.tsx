@@ -2,15 +2,20 @@ import { useRef, useState } from 'react';
 import { AI_PORTRAIT_STYLES, aiPortraitMakeupPatch } from '../../../lib/engine/aiportrait';
 import { DIFFUSION_PROMPTS, requestDiffusion } from '../../../lib/api';
 import type { PanelProps } from '../registry';
+import { useSliderUndo } from './shared'; // VÒNG 76 (feat)
 
 const SERVER_MAX_EDGE = 512;
 
 export default function AIPortraitPanel({ state, patch, begin, end, getPreviewCanvas }: PanelProps) {
+  // VÒNG 76 (feat): undo cho thanh cường độ (commit lần đổi đầu + kết thúc ở up/cancel/blur).
+  const undo = useSliderUndo(begin, end);
   const selectedStyle = AI_PORTRAIT_STYLES.find(
     (style) => style.id === state.aiportrait.style,
   );
 
   const selectStyle = (styleId: 'off' | 'ngoc' | 'codien' | 'studio') => {
+    // VÒNG 76 (feat): chọn style là 1 thay đổi rời — để lại 1 mục undo.
+    begin();
     if (styleId === 'off') {
       patch({
         aiportrait: {
@@ -18,11 +23,15 @@ export default function AIPortraitPanel({ state, patch, begin, end, getPreviewCa
           intensity: state.aiportrait.intensity,
         },
       });
+      end();
       return;
     }
 
     const style = AI_PORTRAIT_STYLES.find((s) => s.id === styleId);
-    if (!style) return;
+    if (!style) {
+      end();
+      return;
+    }
     patch({
       aiportrait: {
         style: styleId,
@@ -33,6 +42,7 @@ export default function AIPortraitPanel({ state, patch, begin, end, getPreviewCa
         ...aiPortraitMakeupPatch(style),
       },
     });
+    end();
   };
 
   /* VÒNG 36 — mục 22: sinh ảnh mới thật qua Pollinations Kontext (server).
@@ -165,15 +175,20 @@ export default function AIPortraitPanel({ state, patch, begin, end, getPreviewCa
             max="100"
             step="1"
             value={Math.round(state.aiportrait.intensity * 100)}
-            onPointerDown={begin}
-            onPointerUp={end}
+            onPointerDown={undo.onPointerDown}
+            onPointerUp={undo.onPointerUp}
+            onPointerCancel={undo.onPointerCancel}
+            onLostPointerCapture={undo.onLostPointerCapture}
+            onBlur={undo.onBlur}
             onChange={(event) =>
-              patch({
-                aiportrait: {
-                  style: state.aiportrait.style,
-                  intensity: Number(event.target.value) / 100,
-                },
-              })
+              undo.change(() =>
+                patch({
+                  aiportrait: {
+                    style: state.aiportrait.style,
+                    intensity: Number(event.target.value) / 100,
+                  },
+                }),
+              )
             }
           />
 

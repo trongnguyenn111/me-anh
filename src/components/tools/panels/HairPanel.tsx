@@ -22,9 +22,12 @@ export default function HairPanel({
         {HAIR_DYE_COLORS.map((c) => (
           <button
             key={c.id}
-            onClick={() =>
-              patch({ hair: { ...hair, color: c.hex, intensity: hair.intensity > 0 ? hair.intensity : 0.7 } })
-            }
+            onClick={() => {
+              // VÒNG 76 (feat): chọn màu tóc là 1 thay đổi rời — 1 mục undo.
+              begin();
+              patch({ hair: { ...hair, color: c.hex, intensity: hair.intensity > 0 ? hair.intensity : 0.7 } });
+              end();
+            }}
             className="flex flex-col items-center gap-1"
             aria-label={c.label}
             title={`${c.label} — ${c.desc}`}
@@ -40,7 +43,11 @@ export default function HairPanel({
         ))}
       </div>
       <button
-        onClick={() => patch({ hair: { ...hair, color: '' } })}
+        onClick={() => {
+          begin();
+          patch({ hair: { ...hair, color: '' } });
+          end();
+        }}
         className="mb-1 text-xs text-text-dark underline"
       >
         Không nhuộm

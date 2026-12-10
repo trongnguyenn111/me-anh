@@ -185,6 +185,9 @@ export interface PanelProps {
   onLocalBrushChange?: (active: boolean) => void;
   /** Vòng 5: quét mụn tự động — Editor cung cấp; undefined = chưa hỗ trợ. */
   onAutoHeal?: () => void;
+  /** VÒNG 76 (feat3) — mở tool khác từ trong panel (vd panel Làm đẹp
+   *  đã tách: trỏ sang chip Xoá mụn). undefined = panel không chuyển tool. */
+  onOpenTool?: (key: ToolKey) => void;
   /** Vòng 44 (F3) — Khảm: vùng đang được chọn bằng cách chạm trực tiếp
    *  lên canvas (id trong state.mosaicTool.regions; null = không chọn).
    *  Editor là nguồn thật duy nhất; panel chỉ đọc + đổi qua setter này

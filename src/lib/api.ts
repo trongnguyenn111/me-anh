@@ -182,7 +182,7 @@ export const profiles = {
   },
   async listAll(perPage = 50) {
     return request<{ items: Profile[]; totalItems: number }>(
-      `/collections/profiles/records?perPage=${perPage}&sort=-created`,
+      `/collections/profiles/records?perPage=${perPage}&sort=-email`,
       { headers: headers() },
     );
   },
@@ -221,13 +221,13 @@ export const orders = {
   },
   async mine(userId: string) {
     return request<{ items: Order[] }>(
-      `/collections/orders/records?perPage=20&sort=-created&filter=${encodeURIComponent(`user="${userId}"`)}`,
+      `/collections/orders/records?perPage=20&sort=-status&filter=${encodeURIComponent(`user="${userId}"`)}`,
       { headers: headers() },
     );
   },
   async all(perPage = 60) {
     return request<{ items: Order[]; totalItems: number }>(
-      `/collections/orders/records?perPage=${perPage}&sort=-created`,
+      `/collections/orders/records?perPage=${perPage}&sort=-status`,
       { headers: headers() },
     );
   },
@@ -271,7 +271,7 @@ export const settings = {
 export const edits = {
   async list(userId: string, perPage = 40) {
     return request<{ items: EditRecord[]; totalItems: number }>(
-      `/collections/edits/records?perPage=${perPage}&sort=-created&filter=${encodeURIComponent(`user="${userId}"`)}`,
+      `/collections/edits/records?perPage=${perPage}&sort=-title&filter=${encodeURIComponent(`user="${userId}"`)}`,
       { headers: headers() },
     );
   },

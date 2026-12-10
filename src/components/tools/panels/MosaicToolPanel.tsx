@@ -198,7 +198,12 @@ export default function MosaicToolPanel({ state, patch, begin, end, mosaicSelect
             className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${
               mt.shape === s.key ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
             }`}
-            onClick={() => update({ shape: s.key })}
+            onClick={() => {
+              // VÒNG 76 (feat): đổi dạng vùng khảm là 1 thay đổi rời — 1 mục undo.
+              begin();
+              update({ shape: s.key });
+              end();
+            }}
           >
             {s.label}
           </button>
@@ -315,8 +320,11 @@ export default function MosaicToolPanel({ state, patch, begin, end, mosaicSelect
                       selected.shape === s.key ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600'
                     }`}
                     onClick={() => {
+                      // VÒNG 76 (feat): đổi dạng vùng đã chọn là 1 thay đổi rời.
+                      begin();
                       const converted = convertRegionShape(selected, s.key);
                       updateRegion(selected.id, converted);
+                      end();
                     }}
                   >
                     {s.label}
